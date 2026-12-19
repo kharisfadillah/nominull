@@ -28,8 +28,8 @@ services:
       COOKIE_SECURE: ${COOKIE_SECURE:-true}
       ALLOW_SIGNUP: ${ALLOW_SIGNUP:-false}
       AI_API_KEY: ${AI_API_KEY:-}
-      AI_BASE_URL: ${AI_BASE_URL:-https://api.openai.com/v1}
-      AI_MODEL: ${AI_MODEL:-gpt-4o-mini}
+      AI_BASE_URL: ${AI_BASE_URL:-https://generativelanguage.googleapis.com/v1beta/openai}
+      AI_MODEL: ${AI_MODEL:-gemini-2.5-flash}
 
   web:
     build: ./web

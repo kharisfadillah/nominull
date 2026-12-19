@@ -32,6 +32,6 @@ installed over HTTPS.
 
 ## Nomimin (AI)
 
-Set `AI_API_KEY`, and optionally `AI_BASE_URL` and `AI_MODEL`, on the API server. Any OpenAI-compatible
+Set `AI_API_KEY` (a Google Gemini key by default), and optionally `AI_BASE_URL` and `AI_MODEL`, on the API server. Any OpenAI-compatible
 chat completions API works. Without a key, Nomimin answers with built-in keyword rules. The key never
 reaches the browser.
