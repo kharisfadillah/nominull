@@ -2205,3 +2205,81 @@ input[type='number'].input::-webkit-inner-spin-button {
 .field-row > :only-child {
   grid-column: 1 / -1;
 }
+
+/* ---------- Sign-in & boot ---------- */
+.auth-screen,
+.boot-screen {
+  min-height: 100dvh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px 16px;
+}
+
+.boot-screen {
+  flex-direction: column;
+  gap: 16px;
+  font-size: 11px;
+  letter-spacing: 0.12em;
+}
+
+.auth-card {
+  position: relative;
+  width: 100%;
+  max-width: 400px;
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  padding: 28px 24px 24px;
+}
+
+.auth-brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 24px;
+}
+
+.auth-tabs {
+  display: flex;
+  margin-bottom: 20px;
+}
+
+.auth-tabs .pill-btn {
+  flex: 1;
+}
+
+.auth-form {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.auth-submit {
+  justify-content: center;
+  margin-top: 4px;
+}
+
+.btn:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+
+.household-access {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 24px;
+}
+
+.invite-code {
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  margin-top: 6px;
+  user-select: all;
+}
+
+@media (max-width: 820px) {
+  .household-access {
+    grid-template-columns: 1fr;
+  }
+}

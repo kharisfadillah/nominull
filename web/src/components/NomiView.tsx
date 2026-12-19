@@ -3,9 +3,12 @@ import { Check, Send, Sparkles, TriangleAlert, X } from 'lucide-react';
 import { Transaction } from '../types';
 import { formatMoney } from '../utils/format';
 import { NomiContext, askNomi, buildInsights } from '../utils/nomi';
+import { TODAY } from '../utils/finance';
+import { api } from '../api';
+import { useSession } from '../session';
 
 interface NomiViewProps extends NomiContext {
-  onConfirm: (tx: Omit<Transaction, 'id'>) => string | null;
+  onConfirm: (tx: Omit<Transaction, 'id'>) => Promise<string | null>;
   messages: NomiMessage[];
   setMessages: React.Dispatch<React.SetStateAction<NomiMessage[]>>;
   /** 'float' renders only the chat, sized for the floating panel */
@@ -23,10 +26,10 @@ export interface NomiMessage {
 }
 
 const SUGGESTIONS = [
-  'Catat makan siang 35rb pakai GoPay',
-  'Berapa total pengeluaran kopi bulan ini?',
-  'Sisa budget dining tinggal berapa?',
-  'Saldo BCA berapa?',
+  'Catat makan siang 35rb',
+  'Berapa total pengeluaran bulan ini?',
+  'Sisa budget tinggal berapa?',
+  'Saldo dompet berapa?',
   'Insight bulan ini',
 ];
 
@@ -49,6 +52,8 @@ export const NomiView: React.FC<NomiViewProps> = ({
   ...ctx
 }) => {
   const [input, setInput] = useState('');
+  const [thinking, setThinking] = useState(false);
+  const { aiEnabled, me } = useSession();
   const endRef = useRef<HTMLDivElement>(null);
 
   const insights = useMemo(
@@ -61,29 +66,56 @@ export const NomiView: React.FC<NomiViewProps> = ({
     endRef.current?.scrollIntoView({ block: 'nearest' });
   }, [messages]);
 
-  const send = (raw: string) => {
-    const text = raw.trim();
-    if (!text) return;
+  // Built-in keyword rules: used when the server has no AI key or the AI provider fails.
+  const localReply = (text: string): Omit<NomiMessage, 'id'> => {
     const reply = askNomi(text, ctx);
-    setMessages((prev) => [
-      ...prev,
-      { id: nextId.current++, from: 'USER', text },
-      {
-        id: nextId.current++,
-        from: 'NOMI',
-        text: reply.text,
-        refs: reply.kind === 'ANSWER' ? reply.refs : undefined,
-        draft: reply.kind === 'DRAFT' ? reply.draft : undefined,
-        draftState: reply.kind === 'DRAFT' ? 'PENDING' : undefined,
-      },
-    ]);
-    setInput('');
+    return {
+      from: 'NOMI',
+      text: reply.text,
+      refs: reply.kind === 'ANSWER' ? reply.refs : undefined,
+      draft: reply.kind === 'DRAFT' ? { ...reply.draft, member: me.member } : undefined,
+      draftState: reply.kind === 'DRAFT' ? 'PENDING' : undefined,
+    };
   };
 
-  const resolveDraft = (id: number, save: boolean) => {
+  const send = async (raw: string) => {
+    const text = raw.trim();
+    if (!text || thinking) return;
+    setInput('');
+    setMessages((prev) => [...prev, { id: nextId.current++, from: 'USER', text }]);
+
+    let answer: Omit<NomiMessage, 'id'>;
+    if (!aiEnabled) {
+      answer = localReply(text);
+    } else {
+      setThinking(true);
+      try {
+        const history = [...messages.slice(1), { from: 'USER' as const, text }].slice(-12).map((m) => ({
+          role: m.from === 'USER' ? ('user' as const) : ('assistant' as const),
+          content: m.text.slice(0, 2000),
+        }));
+        const reply = await api.nomiChat(TODAY, history);
+        answer =
+          reply.kind === 'FALLBACK'
+            ? localReply(text)
+            : {
+                from: 'NOMI',
+                text: reply.text,
+                draft: reply.kind === 'DRAFT' ? reply.draft : undefined,
+                draftState: reply.kind === 'DRAFT' ? 'PENDING' : undefined,
+              };
+      } catch {
+        answer = localReply(text);
+      }
+      setThinking(false);
+    }
+    setMessages((prev) => [...prev, { ...answer, id: nextId.current++ }]);
+  };
+
+  const resolveDraft = async (id: number, save: boolean) => {
     const msg = messages.find((m) => m.id === id);
     if (!msg?.draft) return;
-    const error = save ? onConfirm(msg.draft) : null;
+    const error = save ? await onConfirm(msg.draft) : null;
     setMessages((prev) => [
       ...prev.map((m) =>
         m.id === id ? { ...m, draftState: error ? 'PENDING' : save ? 'SAVED' : 'DISCARDED' } : m
@@ -100,7 +132,7 @@ export const NomiView: React.FC<NomiViewProps> = ({
             <span>NOMIMIN // ASSISTANT</span>
           </div>
           <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-            <span className="panel-tag">{variant === 'float' ? 'DEMO' : 'DESIGN DEMO — LOCAL RULES'}</span>
+            <span className="panel-tag">{aiEnabled ? 'AI MODEL' : variant === 'float' ? 'RULES' : 'BUILT-IN RULES — NO AI KEY SET'}</span>
             {onClose && (
               <button type="button" className="btn btn-ghost btn-sm btn-icon" aria-label="Close Nomimin" onClick={onClose}>
                 <X size={13} />
@@ -164,6 +196,12 @@ export const NomiView: React.FC<NomiViewProps> = ({
               </div>
             </div>
           ))}
+          {thinking && (
+            <div className="nomi-msg from-nomi">
+              <div className="font-mono nomi-msg-who">NOMIMIN</div>
+              <div className="nomi-bubble font-mono t-dim">THINKING…</div>
+            </div>
+          )}
           <div ref={endRef} />
         </div>
 
@@ -188,7 +226,7 @@ export const NomiView: React.FC<NomiViewProps> = ({
             value={input}
             onChange={(e) => setInput(e.target.value)}
           />
-          <button type="submit" className="btn btn-primary" aria-label="Send">
+          <button type="submit" className="btn btn-primary" aria-label="Send" disabled={thinking}>
             <Send size={14} />
           </button>
         </form>

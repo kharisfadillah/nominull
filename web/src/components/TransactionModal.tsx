@@ -5,11 +5,12 @@ import { X, ArrowDownLeft, ArrowUpRight } from 'lucide-react';
 import { CurrencyCode, MemberId, Transaction, TransactionType, WalletWithBalance } from '../types';
 import { formatMoney, parseInputToIDR } from '../utils/format';
 import { TODAY } from '../utils/finance';
+import { memberLabel, useSession } from '../session';
 
 interface TransactionModalProps {
   open: boolean;
   onClose: () => void;
-  onSubmit: (tx: Omit<Transaction, 'id'>) => string | null;
+  onSubmit: (tx: Omit<Transaction, 'id'>) => Promise<string | null>;
   wallets: WalletWithBalance[];
   expenseCategories: string[];
   incomeCategories: string[];
@@ -28,8 +29,10 @@ export const TransactionModal: React.FC<TransactionModalProps> = ({
   const [type, setType] = useState<TransactionType>('EXPENSE');
   const [title, setTitle] = useState('');
   const [amountInput, setAmountInput] = useState('');
-  const [category, setCategory] = useState('GROCERIES');
-  const [member, setMember] = useState<MemberId>('KHARIS');
+  const [category, setCategory] = useState(EXPENSE_CATEGORIES[0] ?? '');
+  const { members, me } = useSession();
+  const [member, setMember] = useState<MemberId>(me.member);
+  const [busy, setBusy] = useState(false);
   const [account, setAccount] = useState(wallets[0]?.name ?? '');
   const [date, setDate] = useState(TODAY);
   const [notes, setNotes] = useState('');
@@ -51,12 +54,13 @@ export const TransactionModal: React.FC<TransactionModalProps> = ({
     setCategory(next === 'INCOME' ? INCOME_CATEGORIES[0] : EXPENSE_CATEGORIES[0]);
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     const numeric = Number(amountInput.replace(/[^0-9.]/g, ''));
-    if (!title.trim() || !numeric || numeric <= 0 || !wallet || hardBlocked) return;
+    if (!title.trim() || !numeric || numeric <= 0 || !wallet || hardBlocked || busy) return;
+    setBusy(true);
 
-    const error = onSubmit({
+    const error = await onSubmit({
       date,
       title: title.trim(),
       category,
@@ -66,11 +70,13 @@ export const TransactionModal: React.FC<TransactionModalProps> = ({
       account: wallet.name,
       notes: notes.trim() || undefined,
     });
+    setBusy(false);
     if (error) return;
 
     setTitle('');
     setAmountInput('');
     setNotes('');
+    handleTypeChange('EXPENSE');
     onClose();
   };
 
@@ -181,9 +187,9 @@ export const TransactionModal: React.FC<TransactionModalProps> = ({
                   value={member}
                   onChange={(e) => setMember(e.target.value as MemberId)}
                 >
-                  <option value="KHARIS">KHARIS</option>
-                  <option value="NADIA">NADIA</option>
-                  <option value="JOINT">JOINT HOUSEHOLD</option>
+{members.map((m) => (
+                      <option key={m.name} value={m.name}>{memberLabel(m)}</option>
+                    ))}
                 </Select>
               </div>
               <div className="field">

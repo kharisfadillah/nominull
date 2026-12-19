@@ -1,5 +1,5 @@
-import React, { useEffect, useMemo, useState } from 'react';
-import { Moon, Plus, RotateCcw, Sparkles, Sun, X } from 'lucide-react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import { LogOut, Moon, Plus, Sparkles, Sun, X } from 'lucide-react';
 import {
   Budget,
   Category,
@@ -13,16 +13,10 @@ import {
   Vault,
   Wallet,
 } from './types';
-import {
-  INITIAL_BUDGETS,
-  INITIAL_CATEGORIES,
-  INITIAL_TRANSFERS,
-  INITIAL_WALLETS,
-  INITIAL_PLANNED,
-  INITIAL_RECURRING,
-  INITIAL_TRANSACTIONS,
-  INITIAL_VAULTS,
-} from './data/seedData';
+import { ApiError, AppState, api } from './api';
+import { SessionContext } from './session';
+import { AuthScreen } from './components/AuthScreen';
+import { BrandMark } from './components/BrandMark';
 import { Sidebar } from './components/Sidebar';
 import { OverviewView } from './components/OverviewView';
 import { LedgerView } from './components/LedgerView';
@@ -35,7 +29,7 @@ import { CategoriesView } from './components/CategoriesView';
 import { BudgetsView, BudgetWidget } from './components/BudgetsView';
 import { ReportsView } from './components/ReportsView';
 import { NomiView, NOMI_GREETING, NomiMessage } from './components/NomiView';
-import { CURRENT_MONTH, TODAY, monthOf, shiftMonth, withBalances } from './utils/finance';
+import { CURRENT_MONTH, TODAY, monthOf, withBalances } from './utils/finance';
 import { formatMoney } from './utils/format';
 
 const TAB_META: Record<NavTab, { title: string; subtitle: string }> = {
@@ -81,27 +75,100 @@ const TAB_META: Record<NavTab, { title: string; subtitle: string }> = {
   },
 };
 
-export const App: React.FC = () => {
-  const [activeTab, setActiveTab] = useState<NavTab>('OVERVIEW');
-  const currency: CurrencyCode = 'IDR';
+function useTheme(): [ThemeMode, React.Dispatch<React.SetStateAction<ThemeMode>>] {
   const [theme, setTheme] = useState<ThemeMode>(() => {
     const saved = localStorage.getItem('nominal-theme');
     return saved === 'LIGHT' ? 'LIGHT' : 'DARK';
   });
-
   useEffect(() => {
     document.documentElement.dataset.theme = theme === 'LIGHT' ? 'light' : 'dark';
     localStorage.setItem('nominal-theme', theme);
   }, [theme]);
+  return [theme, setTheme];
+}
 
-  const [transactions, setTransactions] = useState<Transaction[]>(INITIAL_TRANSACTIONS);
-  const [recurring, setRecurring] = useState<RecurringItem[]>(INITIAL_RECURRING);
-  const [planned, setPlanned] = useState<PlannedExpense[]>(INITIAL_PLANNED);
-  const [vaults, setVaults] = useState<Vault[]>(INITIAL_VAULTS);
-  const [wallets, setWallets] = useState<Wallet[]>(INITIAL_WALLETS);
-  const [transfers, setTransfers] = useState<Transfer[]>(INITIAL_TRANSFERS);
-  const [categories, setCategories] = useState<Category[]>(INITIAL_CATEGORIES);
-  const [budgets, setBudgets] = useState<Budget[]>(INITIAL_BUDGETS);
+type Boot =
+  | { status: 'LOADING' }
+  | { status: 'SIGNED_OUT' }
+  | { status: 'ERROR'; message: string }
+  | { status: 'READY'; state: AppState };
+
+export const App: React.FC = () => {
+  const [theme, setTheme] = useTheme();
+  const [boot, setBoot] = useState<Boot>({ status: 'LOADING' });
+
+  const load = useCallback(async () => {
+    try {
+      setBoot({ status: 'READY', state: await api.state() });
+    } catch (e) {
+      if (e instanceof ApiError && e.status === 401) setBoot({ status: 'SIGNED_OUT' });
+      else setBoot({ status: 'ERROR', message: e instanceof Error ? e.message : 'UNEXPECTED ERROR' });
+    }
+  }, []);
+
+  useEffect(() => {
+    void load();
+  }, [load]);
+
+  if (boot.status === 'SIGNED_OUT') return <AuthScreen onAuthenticated={load} />;
+
+  if (boot.status !== 'READY') {
+    return (
+      <div className="boot-screen">
+        <BrandMark size={44} />
+        {boot.status === 'LOADING' ? (
+          <span className="font-mono t-dim">LOADING LEDGER…</span>
+        ) : (
+          <>
+            <span className="font-mono t-vermilion">{boot.message}</span>
+            <button type="button" className="btn btn-ghost" onClick={() => void load()}>
+              RETRY
+            </button>
+          </>
+        )}
+      </div>
+    );
+  }
+
+  return (
+    <Workspace
+      initial={boot.state}
+      theme={theme}
+      setTheme={setTheme}
+      onSignedOut={() => setBoot({ status: 'SIGNED_OUT' })}
+    />
+  );
+};
+
+interface WorkspaceProps {
+  initial: AppState;
+  theme: ThemeMode;
+  setTheme: React.Dispatch<React.SetStateAction<ThemeMode>>;
+  onSignedOut: () => void;
+}
+
+const Workspace: React.FC<WorkspaceProps> = ({ initial, theme, setTheme, onSignedOut }) => {
+  const [activeTab, setActiveTab] = useState<NavTab>('OVERVIEW');
+  const currency: CurrencyCode = 'IDR';
+
+  const session = useMemo(
+    () => ({
+      household: initial.household,
+      me: initial.me,
+      members: initial.members,
+      aiEnabled: initial.aiEnabled,
+    }),
+    [initial]
+  );
+
+  const [transactions, setTransactions] = useState<Transaction[]>(initial.transactions);
+  const [recurring, setRecurring] = useState<RecurringItem[]>(initial.recurring);
+  const [planned, setPlanned] = useState<PlannedExpense[]>(initial.planned);
+  const [vaults, setVaults] = useState<Vault[]>(initial.vaults);
+  const [wallets, setWallets] = useState<Wallet[]>(initial.wallets);
+  const [transfers, setTransfers] = useState<Transfer[]>(initial.transfers);
+  const [categories, setCategories] = useState<Category[]>(initial.categories);
+  const [budgets, setBudgets] = useState<Budget[]>(initial.budgets);
 
   const [txModalOpen, setTxModalOpen] = useState(false);
   const [nomiMessages, setNomiMessages] = useState<NomiMessage[]>(NOMI_GREETING);
@@ -118,11 +185,13 @@ export const App: React.FC = () => {
     return () => clearTimeout(t);
   }, [toast]);
 
-  // Press 'n' to open quick transaction drawer
+  // Press 'n' to open quick transaction modal
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      const tag = (e.target as HTMLElement)?.tagName;
-      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+      const el = e.target as HTMLElement | null;
+      const tag = el?.tagName;
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || el?.isContentEditable) return;
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
       if (e.key === 'n' || e.key === 'N') {
         e.preventDefault();
         setTxModalOpen(true);
@@ -151,243 +220,268 @@ export const App: React.FC = () => {
     .filter((c) => c.active && c.type === 'INCOME')
     .map((c) => c.name);
 
-
-  // Returns an error message when a hard-block wallet would go negative.
-  const checkOverdraft = (walletName: string, outflow: number): string | null => {
-    const w = walletBalances.find((x) => x.name === walletName);
-    if (!w || w.negativePolicy !== 'BLOCK' || w.balance - outflow >= 0) return null;
-    return `BLOCKED — ${w.name} ONLY HOLDS ${formatMoney(w.balance, currency)}`;
+  // Runs a server call, then applies the result locally. Resolves to an error message or null.
+  const mutate = async <T,>(request: () => Promise<T>, apply: (result: T) => string): Promise<string | null> => {
+    try {
+      showToast(apply(await request()));
+      return null;
+    } catch (e) {
+      if (e instanceof ApiError && e.status === 401) {
+        onSignedOut();
+        return 'SESSION EXPIRED';
+      }
+      const message = e instanceof Error ? e.message : 'UNEXPECTED ERROR';
+      showToast(message);
+      return message;
+    }
   };
 
-  const handleAddTransaction = (tx: Omit<Transaction, 'id'>): string | null => {
-    if (tx.type === 'EXPENSE') {
-      const blocked = checkOverdraft(tx.account, tx.amount);
-      if (blocked) {
-        showToast(blocked);
-        return blocked;
+  // Renames ripple into entries that reference the old name, so re-read those from the server.
+  const refreshAll = async () => {
+    const s = await api.state();
+    setTransactions(s.transactions);
+    setRecurring(s.recurring);
+    setPlanned(s.planned);
+    setWallets(s.wallets);
+    setTransfers(s.transfers);
+    setCategories(s.categories);
+    setBudgets(s.budgets);
+  };
+
+  const handleAddTransaction = (tx: Omit<Transaction, 'id'>) => {
+    const before = walletBalances.find((x) => x.name === tx.account);
+    return mutate(
+      () => api.createTransaction(tx),
+      (created) => {
+        setTransactions((prev) => [created, ...prev]);
+        const negative = tx.type === 'EXPENSE' && before && before.balance - tx.amount < 0;
+        return negative
+          ? `SAVED — WARNING: ${tx.account} IS NOW NEGATIVE`
+          : `${tx.type} COMMITTED TO LEDGER — ${tx.title.toUpperCase()}`;
       }
-    }
-    const created: Transaction = { ...tx, id: `tx-${Date.now()}` };
-    setTransactions((prev) => [created, ...prev]);
-    const w = walletBalances.find((x) => x.name === tx.account);
-    const negative = tx.type === 'EXPENSE' && w && w.balance - tx.amount < 0;
-    showToast(
-      negative
-        ? `SAVED — WARNING: ${tx.account} IS NOW NEGATIVE`
-        : `${tx.type} COMMITTED TO LEDGER — ${tx.title.toUpperCase()}`
     );
-    return null;
   };
 
-  const handleSaveWallet = (wallet: Omit<Wallet, 'id'>, id?: string) => {
-    if (id) {
-      const previous = wallets.find((w) => w.id === id);
-      setWallets((prev) => prev.map((w) => (w.id === id ? { ...wallet, id } : w)));
-      if (previous && previous.name !== wallet.name) {
-        const rename = (n: string) => (n === previous.name ? wallet.name : n);
-        setTransactions((prev) => prev.map((t) => ({ ...t, account: rename(t.account) })));
-        setRecurring((prev) => prev.map((r) => ({ ...r, account: rename(r.account) })));
-        setTransfers((prev) => prev.map((t) => ({ ...t, from: rename(t.from), to: rename(t.to) })));
-      }
-      showToast(`WALLET UPDATED — ${wallet.name}`);
-    } else {
-      if (wallets.some((w) => w.name === wallet.name)) {
-        showToast('A WALLET WITH THAT NAME ALREADY EXISTS');
-        return;
-      }
-      setWallets((prev) => [...prev, { ...wallet, id: `wal-${Date.now()}` }]);
-      showToast(`WALLET CREATED — ${wallet.name}`);
-    }
-  };
+  const handleSaveWallet = (wallet: Omit<Wallet, 'id'>, id?: string) =>
+    id
+      ? mutate(
+          async () => {
+            const saved = await api.updateWallet(id, wallet);
+            await refreshAll();
+            return saved;
+          },
+          (saved) => `WALLET UPDATED — ${saved.name}`
+        )
+      : mutate(
+          () => api.createWallet(wallet),
+          (created) => {
+            setWallets((prev) => [...prev, created]);
+            return `WALLET CREATED — ${created.name}`;
+          }
+        );
 
   const handleToggleArchiveWallet = (id: string) => {
-    setWallets((prev) => prev.map((w) => (w.id === id ? { ...w, archived: !w.archived } : w)));
-    showToast('WALLET ARCHIVE STATUS UPDATED');
+    const w = wallets.find((x) => x.id === id);
+    if (!w) return;
+    void mutate(
+      () => api.archiveWallet(id, !w.archived),
+      (saved) => {
+        setWallets((prev) => prev.map((x) => (x.id === id ? saved : x)));
+        return 'WALLET ARCHIVE STATUS UPDATED';
+      }
+    );
   };
 
   const handleDeleteWallet = (id: string) => {
-    const w = walletBalances.find((x) => x.id === id);
+    const w = wallets.find((x) => x.id === id);
     if (!w) return;
-    const used =
-      w.entryCount > 0 || transfers.some((t) => t.from === w.name || t.to === w.name);
-    if (used) {
-      showToast('WALLET HAS HISTORY — ARCHIVE IT INSTEAD OF DELETING');
-      return;
-    }
-    setWallets((prev) => prev.filter((x) => x.id !== id));
-    showToast(`WALLET DELETED — ${w.name}`);
-  };
-
-  const handleTransfer = (t: Omit<Transfer, 'id'>): string | null => {
-    if (!t.from || !t.to || t.from === t.to) return 'CHOOSE TWO DIFFERENT WALLETS';
-    const blocked = checkOverdraft(t.from, t.amount);
-    if (blocked) return blocked;
-    setTransfers((prev) => [{ ...t, id: `trf-${Date.now()}` }, ...prev]);
-    showToast(`TRANSFERRED ${formatMoney(t.amount, currency)} — ${t.from} → ${t.to}`);
-    return null;
-  };
-
-  const handleSaveCategory = (cat: Omit<Category, 'id'>, id?: string): string | null => {
-    if (categories.some((c) => c.name === cat.name && c.type === cat.type && c.id !== id)) {
-      return 'A CATEGORY WITH THAT NAME ALREADY EXISTS';
-    }
-    if (id) {
-      const previous = categories.find((c) => c.id === id);
-      setCategories((prev) =>
-        prev.map((c) =>
-          c.id === id
-            ? { ...cat, id }
-            : previous && c.parent === previous.name
-              ? { ...c, parent: cat.name }
-              : c
-        )
-      );
-      if (previous && previous.name !== cat.name) {
-        const rename = (n: string) => (n === previous.name ? cat.name : n);
-        setTransactions((prev) =>
-          prev.map((t) => (t.type === cat.type ? { ...t, category: rename(t.category) } : t))
-        );
-        setRecurring((prev) =>
-          prev.map((r) => (r.type === cat.type ? { ...r, category: rename(r.category) } : r))
-        );
-        setBudgets((prev) =>
-          prev.map((b) => (b.type === cat.type ? { ...b, category: rename(b.category) } : b))
-        );
+    void mutate(
+      () => api.deleteWallet(id),
+      () => {
+        setWallets((prev) => prev.filter((x) => x.id !== id));
+        return `WALLET DELETED — ${w.name}`;
       }
-      showToast(`CATEGORY UPDATED — ${cat.name}`);
-    } else {
-      setCategories((prev) => [...prev, { ...cat, id: `cat-${Date.now()}` }]);
-      showToast(`CATEGORY CREATED — ${cat.name}`);
-    }
-    return null;
+    );
   };
+
+  const handleTransfer = (t: Omit<Transfer, 'id'>) =>
+    mutate(
+      () => api.createTransfer(t),
+      (created) => {
+        setTransfers((prev) => [created, ...prev]);
+        return `TRANSFERRED ${formatMoney(t.amount, currency)} — ${t.from} → ${t.to}`;
+      }
+    );
+
+  const handleSaveCategory = (cat: Omit<Category, 'id'>, id?: string) =>
+    id
+      ? mutate(
+          async () => {
+            const saved = await api.updateCategory(id, cat);
+            await refreshAll();
+            return saved;
+          },
+          (saved) => `CATEGORY UPDATED — ${saved.name}`
+        )
+      : mutate(
+          () => api.createCategory(cat),
+          (created) => {
+            setCategories((prev) => [...prev, created]);
+            return `CATEGORY CREATED — ${created.name}`;
+          }
+        );
 
   const handleToggleCategory = (id: string) => {
-    setCategories((prev) => prev.map((c) => (c.id === id ? { ...c, active: !c.active } : c)));
-    showToast('CATEGORY STATUS UPDATED');
+    const c = categories.find((x) => x.id === id);
+    if (!c) return;
+    void mutate(
+      () => api.setCategoryActive(id, !c.active),
+      (saved) => {
+        setCategories((prev) => prev.map((x) => (x.id === id ? saved : x)));
+        return 'CATEGORY STATUS UPDATED';
+      }
+    );
   };
 
   const handleSaveBudget = (b: Omit<Budget, 'id'>) => {
-    setBudgets((prev) => [
-      ...prev.filter((x) => !(x.month === b.month && x.category === b.category && x.type === b.type)),
-      { ...b, id: `bud-${b.month}-${b.type}-${b.category}` },
-    ]);
-    showToast(`BUDGET SAVED — ${b.category}`);
+    void mutate(
+      () => api.saveBudget(b),
+      (saved) => {
+        setBudgets((prev) => [...prev.filter((x) => x.id !== saved.id), saved]);
+        return `BUDGET SAVED — ${saved.category}`;
+      }
+    );
   };
 
   const handleDeleteBudget = (id: string) => {
-    setBudgets((prev) => prev.filter((b) => b.id !== id));
-    showToast('BUDGET REMOVED');
+    void mutate(
+      () => api.deleteBudget(id),
+      () => {
+        setBudgets((prev) => prev.filter((b) => b.id !== id));
+        return 'BUDGET REMOVED';
+      }
+    );
   };
 
   const handleCopyBudgets = (month: string) => {
-    const source = budgets.filter((b) => b.month === shiftMonth(month, -1));
-    const missing = source.filter(
-      (s) => !budgets.some((b) => b.month === month && b.category === s.category && b.type === s.type)
-    );
-    setBudgets((prev) => [
-      ...prev,
-      ...missing.map((s) => ({ ...s, month, id: `bud-${month}-${s.type}-${s.category}` })),
-    ]);
-    showToast(
-      missing.length ? `${missing.length} BUDGETS COPIED FROM PREVIOUS MONTH` : 'NOTHING NEW TO COPY'
+    void mutate(
+      () => api.copyBudgets(month),
+      (created) => {
+        setBudgets((prev) => [...prev, ...created]);
+        return created.length ? `${created.length} BUDGETS COPIED FROM PREVIOUS MONTH` : 'NOTHING NEW TO COPY';
+      }
     );
   };
 
   const handleDeleteTransaction = (id: string) => {
-    setTransactions((prev) => prev.filter((t) => t.id !== id));
-    showToast('ENTRY REMOVED FROM LEDGER');
+    void mutate(
+      () => api.deleteTransaction(id),
+      () => {
+        setTransactions((prev) => prev.filter((t) => t.id !== id));
+        return 'ENTRY REMOVED FROM LEDGER';
+      }
+    );
   };
 
   const handleToggleRecurring = (id: string) => {
-    setRecurring((prev) =>
-      prev.map((r) => (r.id === id ? { ...r, active: !r.active } : r))
+    const r = recurring.find((x) => x.id === id);
+    if (!r) return;
+    void mutate(
+      () => api.setRecurringActive(id, !r.active),
+      (saved) => {
+        setRecurring((prev) => prev.map((x) => (x.id === id ? saved : x)));
+        return 'RECURRING RULE STATUS UPDATED';
+      }
     );
-    showToast('RECURRING RULE STATUS UPDATED');
   };
 
   const handleLogRecurringNow = (item: RecurringItem) => {
-    const created: Transaction = {
-      id: `tx-${Date.now()}`,
-      date: TODAY,
-      title: item.title,
-      category: item.category,
-      type: item.type,
-      amount: item.amount,
-      member: item.member,
-      account: item.account,
-      notes: `Logged from recurring rule (Day ${item.dayOfMonth})`,
-      fromRecurringId: item.id,
-    };
-    setTransactions((prev) => [created, ...prev]);
-    showToast(`POSTED TO LEDGER — ${item.title.toUpperCase()}`);
+    void mutate(
+      () => api.logRecurring(item.id, TODAY),
+      (created) => {
+        setTransactions((prev) => [created, ...prev]);
+        return `POSTED TO LEDGER — ${item.title.toUpperCase()}`;
+      }
+    );
   };
 
   const handleAddRecurring = (item: Omit<RecurringItem, 'id'>) => {
-    setRecurring((prev) => [{ ...item, id: `rec-${Date.now()}` }, ...prev]);
-    showToast(`RECURRING ${item.type} RULE CREATED`);
+    void mutate(
+      () => api.createRecurring(item),
+      (created) => {
+        setRecurring((prev) => [created, ...prev]);
+        return `RECURRING ${created.type} RULE CREATED`;
+      }
+    );
   };
 
   const handleAllocatePlan = (id: string, deltaIDR: number) => {
-    setPlanned((prev) =>
-      prev.map((p) =>
-        p.id === id
-          ? { ...p, fundedAmount: Math.min(p.targetAmount, p.fundedAmount + deltaIDR) }
-          : p
-      )
+    void mutate(
+      () => api.allocatePlanned(id, deltaIDR),
+      (saved) => {
+        setPlanned((prev) => prev.map((p) => (p.id === id ? saved : p)));
+        return 'ALLOCATION ADDED TO PLANNED EXPENSE';
+      }
     );
-    showToast('ALLOCATION ADDED TO PLANNED EXPENSE');
   };
 
   const handleExecutePlan = (plan: PlannedExpense) => {
-    setPlanned((prev) =>
-      prev.map((p) =>
-        p.id === plan.id ? { ...p, executed: true, fundedAmount: p.targetAmount } : p
-      )
+    const account = activeWallets[0]?.name;
+    if (!account) {
+      showToast('CREATE A WALLET FIRST');
+      return;
+    }
+    void mutate(
+      () => api.executePlanned(plan.id, TODAY, account),
+      (result) => {
+        setPlanned((prev) => prev.map((p) => (p.id === plan.id ? result.planned : p)));
+        setTransactions((prev) => [result.transaction, ...prev]);
+        return `PLAN EXECUTED & LOGGED — ${plan.title.toUpperCase()}`;
+      }
     );
-    const created: Transaction = {
-      id: `tx-${Date.now()}`,
-      date: TODAY,
-      title: plan.title,
-      category: plan.category,
-      type: 'EXPENSE',
-      amount: plan.targetAmount,
-      member: plan.owner,
-      account: activeWallets[0]?.name ?? 'UNASSIGNED',
-      notes: 'Executed from Planned Expenses roadmap',
-      fromPlannedId: plan.id,
-    };
-    setTransactions((prev) => [created, ...prev]);
-    showToast(`PLAN EXECUTED & LOGGED — ${plan.title.toUpperCase()}`);
   };
 
   const handleAddPlanned = (item: Omit<PlannedExpense, 'id'>) => {
-    setPlanned((prev) => [{ ...item, id: `plan-${Date.now()}` }, ...prev]);
-    showToast(`PLANNED EXPENSE ADDED — ${item.title.toUpperCase()}`);
+    void mutate(
+      () => api.createPlanned(item),
+      (created) => {
+        setPlanned((prev) => [created, ...prev]);
+        return `PLANNED EXPENSE ADDED — ${created.title.toUpperCase()}`;
+      }
+    );
   };
 
   const handleDepositVault = (vaultId: string, deltaIDR: number) => {
-    setVaults((prev) =>
-      prev.map((v) => (v.id === vaultId ? { ...v, balance: v.balance + deltaIDR } : v))
+    void mutate(
+      () => api.depositVault(vaultId, deltaIDR),
+      (saved) => {
+        setVaults((prev) => prev.map((v) => (v.id === vaultId ? saved : v)));
+        return 'VAULT RESERVE TOPPED UP';
+      }
     );
-    showToast('VAULT RESERVE TOPPED UP');
   };
 
-  const handleResetDemo = () => {
-    setTransactions(INITIAL_TRANSACTIONS);
-    setRecurring(INITIAL_RECURRING);
-    setPlanned(INITIAL_PLANNED);
-    setVaults(INITIAL_VAULTS);
-    setWallets(INITIAL_WALLETS);
-    setTransfers(INITIAL_TRANSFERS);
-    setCategories(INITIAL_CATEGORIES);
-    setBudgets(INITIAL_BUDGETS);
-    showToast('DEMO LEDGER RESET TO BASELINE');
+  const handleCreateVault = (v: { name: string; target: number; note?: string }) =>
+    mutate(
+      () => api.createVault(v),
+      (created) => {
+        setVaults((prev) => [...prev, created]);
+        return `VAULT CREATED — ${created.name}`;
+      }
+    );
+
+  const handleSignOut = async () => {
+    try {
+      await api.logout();
+    } finally {
+      onSignedOut();
+    }
   };
 
   const meta = TAB_META[activeTab];
 
   return (
+    <SessionContext.Provider value={session}>
     <div className="app-shell">
       <Sidebar
         activeTab={activeTab}
@@ -419,10 +513,10 @@ export const App: React.FC = () => {
             <button
               type="button"
               className="btn btn-ghost"
-              onClick={handleResetDemo}
-              title="Reset sample data"
+              onClick={() => void handleSignOut()}
+              title={`Sign out ${initial.me.email}`}
             >
-              <RotateCcw size={13} /> <span className="btn-label">RESET</span>
+              <LogOut size={13} /> <span className="btn-label">SIGN OUT</span>
             </button>
             <button
               type="button"
@@ -549,6 +643,7 @@ export const App: React.FC = () => {
               vaults={vaults}
               currency={currency}
               onDepositVault={handleDepositVault}
+              onCreateVault={handleCreateVault}
             />
           )}
         </main>
@@ -600,6 +695,7 @@ export const App: React.FC = () => {
         </div>
       )}
     </div>
+    </SessionContext.Provider>
   );
 };
 

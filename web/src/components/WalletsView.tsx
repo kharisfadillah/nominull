@@ -13,15 +13,16 @@ import {
 } from '../types';
 import { formatMoney, formatShortDate, parseInputToIDR } from '../utils/format';
 import { TODAY } from '../utils/finance';
+import { memberLabel, useSession } from '../session';
 
 interface WalletsViewProps {
   wallets: WalletWithBalance[];
   transfers: Transfer[];
   currency: CurrencyCode;
-  onSaveWallet: (wallet: Omit<Wallet, 'id'>, id?: string) => void;
+  onSaveWallet: (wallet: Omit<Wallet, 'id'>, id?: string) => Promise<string | null>;
   onToggleArchive: (id: string) => void;
   onDeleteWallet: (id: string) => void;
-  onTransfer: (t: Omit<Transfer, 'id'>) => string | null;
+  onTransfer: (t: Omit<Transfer, 'id'>) => Promise<string | null>;
 }
 
 const KIND_LABEL: Record<WalletKind, string> = {
@@ -42,7 +43,7 @@ const EMPTY_FORM = {
   name: '',
   institution: '',
   kind: 'BANK' as WalletKind,
-  owner: 'KHARIS' as MemberId,
+  owner: '' as MemberId,
   opening: '',
   negativePolicy: 'WARN' as NegativePolicy,
 };
@@ -58,6 +59,7 @@ export const WalletsView: React.FC<WalletsViewProps> = ({
 }) => {
   const [drawer, setDrawer] = useState<'WALLET' | 'TRANSFER' | null>(null);
   const [editingId, setEditingId] = useState<string | undefined>();
+  const { members, me } = useSession();
   const [form, setForm] = useState(EMPTY_FORM);
   const [showArchived, setShowArchived] = useState(false);
 
@@ -82,7 +84,7 @@ export const WalletsView: React.FC<WalletsViewProps> = ({
 
   const openCreate = () => {
     setEditingId(undefined);
-    setForm(EMPTY_FORM);
+    setForm({ ...EMPTY_FORM, owner: me.member });
     setDrawer('WALLET');
   };
 
@@ -109,11 +111,11 @@ export const WalletsView: React.FC<WalletsViewProps> = ({
     setDrawer('TRANSFER');
   };
 
-  const submitWallet = (e: React.FormEvent) => {
+  const submitWallet = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!form.name.trim()) return;
     const existing = wallets.find((w) => w.id === editingId);
-    onSaveWallet(
+    const error = await onSaveWallet(
       {
         name: form.name.trim().toUpperCase(),
         institution: (form.institution.trim() || KIND_LABEL[form.kind]).toUpperCase(),
@@ -125,14 +127,15 @@ export const WalletsView: React.FC<WalletsViewProps> = ({
       },
       editingId
     );
+    if (error) return;
     setDrawer(null);
   };
 
-  const submitTransfer = (e: React.FormEvent) => {
+  const submitTransfer = async (e: React.FormEvent) => {
     e.preventDefault();
     const numeric = Number(trfAmount);
     if (!numeric || numeric <= 0) return;
-    const error = onTransfer({
+    const error = await onTransfer({
       date: trfDate,
       from: trfFrom,
       to: trfTo,
@@ -350,7 +353,7 @@ export const WalletsView: React.FC<WalletsViewProps> = ({
                   <label className="field-label">WALLET NAME</label>
                   <input
                     className="input"
-                    placeholder="e.g. OVO // Nadia"
+                    placeholder="e.g. BCA Tahapan, GoPay"
                     value={form.name}
                     onChange={(e) => setForm({ ...form, name: e.target.value })}
                     required
@@ -390,9 +393,9 @@ export const WalletsView: React.FC<WalletsViewProps> = ({
                       value={form.owner}
                       onChange={(e) => setForm({ ...form, owner: e.target.value as MemberId })}
                     >
-                      <option value="KHARIS">KHARIS</option>
-                      <option value="NADIA">NADIA</option>
-                      <option value="JOINT">JOINT HOUSEHOLD</option>
+{members.map((m) => (
+                      <option key={m.name} value={m.name}>{memberLabel(m)}</option>
+                    ))}
                     </Select>
                   </div>
                 </div>

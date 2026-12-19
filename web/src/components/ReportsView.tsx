@@ -4,7 +4,7 @@ import React, { useMemo, useState } from 'react';
 import { Download, Printer } from 'lucide-react';
 import { Budget, CurrencyCode, Transaction, WalletWithBalance } from '../types';
 import { formatMoney } from '../utils/format';
-import { CURRENT_MONTH, TODAY, budgetLines, monthLabel, monthOf } from '../utils/finance';
+import { CURRENT_MONTH, TODAY, budgetLines, monthLabel, monthOf, shiftMonth } from '../utils/finance';
 
 interface ReportsViewProps {
   transactions: Transaction[];
@@ -28,7 +28,7 @@ function downloadCsv(filename: string, rows: (string | number)[][]) {
 }
 
 export const ReportsView: React.FC<ReportsViewProps> = ({ transactions, budgets, wallets, currency }) => {
-  const [from, setFrom] = useState('2026-10-01');
+  const [from, setFrom] = useState(`${shiftMonth(CURRENT_MONTH, -2)}-01`);
   const [to, setTo] = useState(TODAY);
   const [wallet, setWallet] = useState('ALL');
   const [category, setCategory] = useState('ALL');

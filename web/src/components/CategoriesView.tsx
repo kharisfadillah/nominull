@@ -6,7 +6,7 @@ import { Category, CategoryColor, Transaction, TransactionType } from '../types'
 interface CategoriesViewProps {
   categories: Category[];
   transactions: Transaction[];
-  onSaveCategory: (cat: Omit<Category, 'id'>, id?: string) => string | null;
+  onSaveCategory: (cat: Omit<Category, 'id'>, id?: string) => Promise<string | null>;
   onToggleActive: (id: string) => void;
 }
 
@@ -48,11 +48,11 @@ export const CategoriesView: React.FC<CategoriesViewProps> = ({
     setOpen(true);
   };
 
-  const submit = (e: React.FormEvent) => {
+  const submit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!name.trim()) return;
     const existing = categories.find((c) => c.id === editingId);
-    const err = onSaveCategory(
+    const err = await onSaveCategory(
       {
         name: name.trim().toUpperCase(),
         type,

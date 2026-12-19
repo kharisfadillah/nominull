@@ -18,6 +18,8 @@ import {
 } from 'lucide-react';
 import { CurrencyCode, NavTab, ThemeMode } from '../types';
 import { BrandMark } from './BrandMark';
+import { CURRENT_MONTH, monthLabel } from '../utils/finance';
+import { useSession } from '../session';
 
 interface SidebarProps {
   activeTab: NavTab;
@@ -73,6 +75,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
   onSelectTheme,
   onNewEntry,
 }) => {
+  const { members } = useSession();
   const [moreOpen, setMoreOpen] = useState(false);
   const inMore = !MOBILE_PRIMARY.includes(activeTab);
   const go = (id: NavTab) => {
@@ -135,7 +138,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
               THEME
             </span>
             <span className="font-mono" style={{ fontSize: 10, color: 'var(--ink-3)' }}>
-              DEC 2026
+              {monthLabel(CURRENT_MONTH)}
             </span>
           </div>
           <div className="currency-switch">
@@ -165,7 +168,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
               justifyContent: 'space-between',
             }}
           >
-            <span>MEMBERS: KHARIS + NADIA</span>
+            <span>{members.filter((m) => !m.joint).map((m) => m.name).join(' + ')}</span>
             <span className="t-volt">LIVE</span>
           </div>
         </div>

@@ -11,6 +11,8 @@ import {
 } from 'lucide-react';
 import { CurrencyCode, MemberId, RecurringItem, TransactionType } from '../types';
 import { formatMoney, parseInputToIDR } from '../utils/format';
+import { CURRENT_MONTH, DAY_OF_MONTH, monthLabel } from '../utils/finance';
+import { memberLabel, useSession } from '../session';
 
 interface RecurringViewProps {
   recurring: RecurringItem[];
@@ -38,8 +40,9 @@ export const RecurringView: React.FC<RecurringViewProps> = ({
   const [title, setTitle] = useState('');
   const [amountInput, setAmountInput] = useState('');
   const [dayOfMonth, setDayOfMonth] = useState('1');
-  const [category, setCategory] = useState('UTILITIES');
-  const [member, setMember] = useState<MemberId>('JOINT');
+  const [category, setCategory] = useState(EXPENSE_CATEGORIES[0] ?? '');
+  const { members, me } = useSession();
+  const [member, setMember] = useState<MemberId>(me.member);
   const [autoDebit, setAutoDebit] = useState(true);
 
   const inflows = recurring.filter((r) => r.type === 'INCOME');
@@ -132,7 +135,7 @@ export const RecurringView: React.FC<RecurringViewProps> = ({
       {/* 31-Day Cashflow Timeline Strip */}
       <section className="panel corner-ticks">
         <div className="panel-header">
-          <div className="panel-title">31-DAY CASHFLOW SCHEDULE // DEC 2026</div>
+          <div className="panel-title">31-DAY CASHFLOW SCHEDULE // {monthLabel(CURRENT_MONTH)}</div>
           <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
             <span className="font-mono" style={{ fontSize: 10, display: 'flex', alignItems: 'center', gap: 5 }}>
               <span className="cal-pip in" /> INFLOW DAY
@@ -150,7 +153,7 @@ export const RecurringView: React.FC<RecurringViewProps> = ({
             {Array.from({ length: 31 }).map((_, idx) => {
               const day = idx + 1;
               const dayItems = recurring.filter((r) => r.active && r.dayOfMonth === day);
-              const isToday = day === 16;
+              const isToday = day === DAY_OF_MONTH;
               return (
                 <div
                   key={day}
@@ -411,9 +414,9 @@ export const RecurringView: React.FC<RecurringViewProps> = ({
                       value={member}
                       onChange={(e) => setMember(e.target.value as MemberId)}
                     >
-                      <option value="JOINT">JOINT</option>
-                      <option value="KHARIS">KHARIS</option>
-                      <option value="NADIA">NADIA</option>
+{members.map((m) => (
+                      <option key={m.name} value={m.name}>{memberLabel(m)}</option>
+                    ))}
                     </Select>
                   </div>
                   <div className="field">

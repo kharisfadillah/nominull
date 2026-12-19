@@ -17,6 +17,9 @@ import {
 } from '../types';
 import { formatMoney, formatShortDate } from '../utils/format';
 import { SegmentedBar } from './SegmentedBar';
+import { CURRENT_MONTH, DAYS_IN_MONTH, DAY_OF_MONTH, monthLabel, monthOf, shiftMonth } from '../utils/finance';
+
+const MONTH_TAG = monthLabel(CURRENT_MONTH).slice(0, 3);
 
 interface OverviewViewProps {
   wallets: WalletWithBalance[];
@@ -49,14 +52,14 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
     .filter((t) => t.type === 'EXPENSE')
     .reduce((acc, t) => acc + t.amount, 0);
 
-  // Remaining recurring bills after day 16
+  // Recurring bills still due this month
   const upcomingRecurringOut = recurring
-    .filter((r) => r.active && r.type === 'EXPENSE' && r.dayOfMonth > 16)
+    .filter((r) => r.active && r.type === 'EXPENSE' && r.dayOfMonth > DAY_OF_MONTH)
     .reduce((acc, r) => acc + r.amount, 0);
 
   // Planned expenses due within next 30 days (remaining unfunded or ready to execute)
   const nearTermPlanned = planned
-    .filter((p) => !p.executed && p.targetDate <= '2027-01-31')
+    .filter((p) => !p.executed && p.targetDate <= `${shiftMonth(CURRENT_MONTH, 1)}-31`)
     .reduce((acc, p) => acc + Math.max(0, p.targetAmount - p.fundedAmount), 0);
 
   const safeToSpend = Math.max(0, liquidBalance - upcomingRecurringOut - nearTermPlanned);
@@ -73,8 +76,8 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
 
   const monthlyBudgetCap = Math.max(monthlyRecOut * 1.25, 10_000_000);
   const burnPercent = Math.min(100, Math.round((totalOutflow / monthlyBudgetCap) * 100));
-  const dayOfMonth = 16;
-  const monthProgress = Math.round((dayOfMonth / 31) * 100);
+  const dayOfMonth = DAY_OF_MONTH;
+  const monthProgress = Math.round((dayOfMonth / DAYS_IN_MONTH) * 100);
 
   // Outflow by category
   const catMap = new Map<string, number>();
@@ -87,15 +90,20 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
     .sort((a, b) => b[1] - a[1])
     .slice(0, 5);
 
-  // 6-Month Cashflow Forecast (DEC 2026 -> MAY 2027)
-  const forecastMonths = [
-    { label: 'DEC', key: '2026-12', inflow: totalInflow, outflow: totalOutflow, planned: 3_200_000 },
-    { label: 'JAN', key: '2027-01', inflow: monthlyRecIn, outflow: monthlyRecOut, planned: 6_400_000 },
-    { label: 'FEB', key: '2027-02', inflow: monthlyRecIn, outflow: monthlyRecOut * 0.96, planned: 7_500_000 },
-    { label: 'MAR', key: '2027-03', inflow: monthlyRecIn * 1.15, outflow: monthlyRecOut * 1.05, planned: 15_000_000 },
-    { label: 'APR', key: '2027-04', inflow: monthlyRecIn, outflow: monthlyRecOut * 0.98, planned: 2_000_000 },
-    { label: 'MAY', key: '2027-05', inflow: monthlyRecIn, outflow: monthlyRecOut * 1.02, planned: 12_500_000 },
-  ];
+  // 6-month forecast: this month uses actuals, later months use active recurring rules,
+  // plus the unfunded part of planned expenses due in each month.
+  const forecastMonths = Array.from({ length: 6 }, (_, i) => {
+    const key = shiftMonth(CURRENT_MONTH, i);
+    return {
+      label: monthLabel(key).slice(0, 3),
+      key,
+      inflow: i === 0 ? totalInflow : monthlyRecIn,
+      outflow: i === 0 ? totalOutflow : monthlyRecOut,
+      planned: planned
+        .filter((p) => !p.executed && monthOf(p.targetDate) === key)
+        .reduce((acc, p) => acc + Math.max(0, p.targetAmount - p.fundedAmount), 0),
+    };
+  });
 
   const maxForecastVal = Math.max(
     ...forecastMonths.map((m) => Math.max(m.inflow, m.outflow + m.planned)),
@@ -125,7 +133,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
 
         <div className="kpi-card">
           <div className="kpi-label">
-            <span>DEC INFLOWS</span>
+            <span>{MONTH_TAG} INFLOWS</span>
             <ArrowDownLeft size={14} className="t-volt" />
           </div>
           <div className="kpi-value t-volt">+{formatMoney(totalInflow, currency)}</div>
@@ -137,7 +145,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
 
         <div className="kpi-card">
           <div className="kpi-label">
-            <span>DEC OUTFLOWS</span>
+            <span>{MONTH_TAG} OUTFLOWS</span>
             <ArrowUpRight size={14} className="t-vermilion" />
           </div>
           <div className="kpi-value t-vermilion">-{formatMoney(totalOutflow, currency)}</div>
@@ -368,7 +376,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
                   marginBottom: 8,
                 }}
               >
-                <span className="t-muted">DAY 16 / 31 ({monthProgress}% MONTH ELAPSED)</span>
+                <span className="t-muted">DAY {dayOfMonth} / {DAYS_IN_MONTH} ({monthProgress}% MONTH ELAPSED)</span>
                 <span className="t-volt">{burnPercent}% OF CAP USED</span>
               </div>
               <SegmentedBar
@@ -395,7 +403,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
                 className="font-mono t-dim"
                 style={{ fontSize: 10, letterSpacing: '0.12em', marginBottom: 12 }}
               >
-                TOP OUTFLOW CATEGORIES (DEC)
+                TOP OUTFLOW CATEGORIES ({MONTH_TAG})
               </div>
               <div style={{ display: 'flex', flexDirection: 'column', gap: 11 }}>
                 {topCategories.length === 0 ? (

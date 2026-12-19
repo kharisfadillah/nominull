@@ -1,9 +1,13 @@
 import { Budget, CategoryColor, Transaction, Transfer, Wallet, WalletWithBalance } from '../types';
 
-export const TODAY = '2026-12-16';
-export const CURRENT_MONTH = '2026-12';
-export const DAY_OF_MONTH = 16;
-export const DAYS_IN_MONTH = 31;
+const pad = (n: number) => String(n).padStart(2, '0');
+const now = new Date();
+
+// Local calendar date at load time; the app is reloaded daily in practice.
+export const TODAY = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
+export const CURRENT_MONTH = TODAY.slice(0, 7);
+export const DAY_OF_MONTH = now.getDate();
+export const DAYS_IN_MONTH = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate();
 
 const MONTHS = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'];
 

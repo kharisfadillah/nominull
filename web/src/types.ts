@@ -3,7 +3,13 @@ export type CurrencyCode = 'IDR' | 'USD';
 export type ThemeMode = 'DARK' | 'LIGHT';
 
 
-export type MemberId = 'KHARIS' | 'NADIA' | 'JOINT';
+export type MemberId = string;
+
+export interface Member {
+  name: MemberId;
+  fullName: string;
+  joint: boolean;
+}
 
 export type TransactionType = 'INCOME' | 'EXPENSE';
 

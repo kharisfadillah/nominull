@@ -5,6 +5,8 @@ import { CheckCircle2, Plus, Sparkles, X } from 'lucide-react';
 import { CurrencyCode, MemberId, PlannedExpense, PlanPriority } from '../types';
 import { daysUntil, formatMoney, parseInputToIDR } from '../utils/format';
 import { SegmentedBar } from './SegmentedBar';
+import { CURRENT_MONTH, shiftMonth } from '../utils/finance';
+import { memberLabel, useSession } from '../session';
 
 interface PlannedViewProps {
   planned: PlannedExpense[];
@@ -27,12 +29,13 @@ export const PlannedView: React.FC<PlannedViewProps> = ({
   const [showAdd, setShowAdd] = useState(false);
 
   const [title, setTitle] = useState('');
-  const [category, setCategory] = useState('TRAVEL');
+  const [category, setCategory] = useState(EXPENSE_CATEGORIES[0] ?? '');
   const [targetInput, setTargetInput] = useState('');
   const [fundedInput, setFundedInput] = useState('0');
-  const [targetDate, setTargetDate] = useState('2027-02-28');
+  const [targetDate, setTargetDate] = useState(`${shiftMonth(CURRENT_MONTH, 2)}-01`);
   const [priority, setPriority] = useState<PlanPriority>('SCHEDULED');
-  const [owner, setOwner] = useState<MemberId>('JOINT');
+  const { members, me } = useSession();
+  const [owner, setOwner] = useState<MemberId>(me.member);
   const [notes, setNotes] = useState('');
 
   const activePlans = planned.filter((p) => !p.executed);
@@ -387,9 +390,9 @@ export const PlannedView: React.FC<PlannedViewProps> = ({
                     value={owner}
                     onChange={(e) => setOwner(e.target.value as MemberId)}
                   >
-                    <option value="JOINT">JOINT HOUSEHOLD</option>
-                    <option value="KHARIS">KHARIS</option>
-                    <option value="NADIA">NADIA</option>
+{members.map((m) => (
+                      <option key={m.name} value={m.name}>{memberLabel(m)}</option>
+                    ))}
                   </Select>
                 </div>
 
