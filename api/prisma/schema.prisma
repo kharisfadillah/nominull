@@ -1,0 +1,236 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum TxType {
+  INCOME
+  EXPENSE
+}
+
+enum WalletKind {
+  CASH
+  BANK
+  EWALLET
+  CARD
+}
+
+enum NegativePolicy {
+  WARN
+  BLOCK
+}
+
+enum Frequency {
+  MONTHLY
+  BIWEEKLY
+  QUARTERLY
+}
+
+enum PlanPriority {
+  ESSENTIAL
+  SCHEDULED
+  ASPIRATIONAL
+}
+
+model Household {
+  id         String   @id @default(cuid())
+  name       String
+  inviteCode String   @unique
+  createdAt  DateTime @default(now())
+
+  members      Member[]
+  wallets      Wallet[]
+  categories   Category[]
+  transactions Transaction[]
+  transfers    Transfer[]
+  budgets      Budget[]
+  recurring    RecurringItem[]
+  planned      PlannedExpense[]
+  vaults       Vault[]
+}
+
+model User {
+  id           String   @id @default(cuid())
+  email        String   @unique
+  passwordHash String
+  name         String
+  createdAt    DateTime @default(now())
+  member       Member?
+}
+
+// A person in the household, or the shared JOINT pseudo-member (userId null).
+model Member {
+  id          String    @id @default(cuid())
+  householdId String
+  household   Household @relation(fields: [householdId], references: [id], onDelete: Cascade)
+  name        String
+  userId      String?   @unique
+  user        User?     @relation(fields: [userId], references: [id], onDelete: SetNull)
+  createdAt   DateTime  @default(now())
+
+  wallets      Wallet[]
+  transactions Transaction[]
+  recurring    RecurringItem[]
+  planned      PlannedExpense[]
+
+  @@unique([householdId, name])
+}
+
+// All money columns are integer Rupiah (BigInt), never floats.
+model Wallet {
+  id             String         @id @default(cuid())
+  householdId    String
+  household      Household      @relation(fields: [householdId], references: [id], onDelete: Cascade)
+  name           String
+  institution    String         @default("")
+  kind           WalletKind
+  ownerId        String
+  owner          Member         @relation(fields: [ownerId], references: [id])
+  openingBalance BigInt         @default(0)
+  archived       Boolean        @default(false)
+  negativePolicy NegativePolicy @default(WARN)
+  createdAt      DateTime       @default(now())
+
+  transactions Transaction[]
+  recurring    RecurringItem[]
+  transfersOut Transfer[]      @relation("TransferFrom")
+  transfersIn  Transfer[]      @relation("TransferTo")
+
+  @@unique([householdId, name])
+}
+
+model Category {
+  id          String    @id @default(cuid())
+  householdId String
+  household   Household @relation(fields: [householdId], references: [id], onDelete: Cascade)
+  name        String
+  type        TxType
+  color       String    @default("volt")
+  active      Boolean   @default(true)
+  custom      Boolean   @default(true)
+  parentId    String?
+  parent      Category? @relation("CategoryTree", fields: [parentId], references: [id], onDelete: SetNull)
+  children    Category[] @relation("CategoryTree")
+  createdAt   DateTime  @default(now())
+
+  transactions Transaction[]
+  budgets      Budget[]
+  recurring    RecurringItem[]
+  planned      PlannedExpense[]
+
+  @@unique([householdId, type, name])
+}
+
+model Transaction {
+  id          String          @id @default(cuid())
+  householdId String
+  household   Household       @relation(fields: [householdId], references: [id], onDelete: Cascade)
+  date        DateTime        @db.Date
+  title       String
+  type        TxType
+  amount      BigInt
+  categoryId  String
+  category    Category        @relation(fields: [categoryId], references: [id])
+  memberId    String
+  member      Member          @relation(fields: [memberId], references: [id])
+  walletId    String
+  wallet      Wallet          @relation(fields: [walletId], references: [id])
+  notes       String?
+  recurringId String?
+  recurring   RecurringItem?  @relation(fields: [recurringId], references: [id], onDelete: SetNull)
+  plannedId   String?
+  planned     PlannedExpense? @relation(fields: [plannedId], references: [id], onDelete: SetNull)
+  createdAt   DateTime        @default(now())
+
+  @@index([householdId, date])
+  @@index([walletId])
+}
+
+model Transfer {
+  id           String    @id @default(cuid())
+  householdId  String
+  household    Household @relation(fields: [householdId], references: [id], onDelete: Cascade)
+  date         DateTime  @db.Date
+  fromWalletId String
+  fromWallet   Wallet    @relation("TransferFrom", fields: [fromWalletId], references: [id])
+  toWalletId   String
+  toWallet     Wallet    @relation("TransferTo", fields: [toWalletId], references: [id])
+  amount       BigInt
+  note         String?
+  createdAt    DateTime  @default(now())
+
+  @@index([householdId, date])
+}
+
+// One cap (expense category) or target (income category) per category per month.
+model Budget {
+  id          String    @id @default(cuid())
+  householdId String
+  household   Household @relation(fields: [householdId], references: [id], onDelete: Cascade)
+  month       String // YYYY-MM
+  categoryId  String
+  category    Category  @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+  limit       BigInt
+
+  @@unique([householdId, month, categoryId])
+}
+
+model RecurringItem {
+  id          String    @id @default(cuid())
+  householdId String
+  household   Household @relation(fields: [householdId], references: [id], onDelete: Cascade)
+  title       String
+  type        TxType
+  amount      BigInt
+  dayOfMonth  Int
+  frequency   Frequency @default(MONTHLY)
+  categoryId  String
+  category    Category  @relation(fields: [categoryId], references: [id])
+  memberId    String
+  member      Member    @relation(fields: [memberId], references: [id])
+  walletId    String
+  wallet      Wallet    @relation(fields: [walletId], references: [id])
+  active      Boolean   @default(true)
+  autoDebit   Boolean   @default(false)
+  createdAt   DateTime  @default(now())
+
+  transactions Transaction[]
+}
+
+model PlannedExpense {
+  id           String       @id @default(cuid())
+  householdId  String
+  household    Household    @relation(fields: [householdId], references: [id], onDelete: Cascade)
+  title        String
+  categoryId   String
+  category     Category     @relation(fields: [categoryId], references: [id])
+  targetAmount BigInt
+  fundedAmount BigInt       @default(0)
+  targetDate   DateTime     @db.Date
+  priority     PlanPriority @default(SCHEDULED)
+  ownerId      String
+  owner        Member       @relation(fields: [ownerId], references: [id])
+  notes        String?
+  executed     Boolean      @default(false)
+  createdAt    DateTime     @default(now())
+
+  transactions Transaction[]
+}
+
+model Vault {
+  id                  String    @id @default(cuid())
+  householdId         String
+  household           Household @relation(fields: [householdId], references: [id], onDelete: Cascade)
+  name                String
+  code                String
+  balance             BigInt    @default(0)
+  target              BigInt
+  monthlyContribution BigInt    @default(0)
+  accent              String    @default("volt")
+  note                String    @default("")
+  createdAt           DateTime  @default(now())
+}
