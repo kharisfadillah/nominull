@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <rect width="64" height="64" fill="#090B0E" />
+  <rect x="2" y="2" width="60" height="60" stroke="#282E3A" stroke-width="2" />
+  <!-- Architectural corner ticks -->
+  <path d="M2 12V2H12" stroke="#C8F135" stroke-width="2.5" />
+  <path d="M62 52V62H52" stroke="#C8F135" stroke-width="2.5" />
+  <!-- Geometric N + Null (Ø) Monogram -->
+  <rect x="16" y="16" width="7" height="32" fill="#F2F4F8" />
+  <rect x="41" y="16" width="7" height="32" fill="#F2F4F8" />
+  <!-- Diagonal N bridge + Null slash in Acid Volt -->
+  <path d="M16 16H24.5L48 48H39.5L16 16Z" fill="#C8F135" />
+  <!-- Precision null-ring cutout accent -->
+  <circle cx="32" cy="32" r="5" fill="#090B0E" stroke="#C8F135" stroke-width="2.5" />
+</svg>

@@ -1,0 +1,97 @@
+import { Budget, CategoryColor, Transaction, Transfer, Wallet, WalletWithBalance } from '../types';
+
+export const TODAY = '2026-12-16';
+export const CURRENT_MONTH = '2026-12';
+export const DAY_OF_MONTH = 16;
+export const DAYS_IN_MONTH = 31;
+
+const MONTHS = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'];
+
+export const monthOf = (isoDate: string): string => isoDate.slice(0, 7);
+
+export function monthLabel(month: string): string {
+  const [y, m] = month.split('-').map(Number);
+  return `${MONTHS[m - 1]} ${y}`;
+}
+
+export function shiftMonth(month: string, delta: number): string {
+  const [y, m] = month.split('-').map(Number);
+  const idx = y * 12 + (m - 1) + delta;
+  return `${Math.floor(idx / 12)}-${String((idx % 12) + 1).padStart(2, '0')}`;
+}
+
+// All amounts are integer IDR, so sums never drift.
+export function withBalances(
+  wallets: Wallet[],
+  transactions: Transaction[],
+  transfers: Transfer[]
+): WalletWithBalance[] {
+  return wallets.map((w) => {
+    let inflow = 0;
+    let outflow = 0;
+    let entryCount = 0;
+    for (const t of transactions) {
+      if (t.account !== w.name) continue;
+      entryCount += 1;
+      if (t.type === 'INCOME') inflow += t.amount;
+      else outflow += t.amount;
+    }
+    let transferNet = 0;
+    for (const t of transfers) {
+      if (t.to === w.name) transferNet += t.amount;
+      if (t.from === w.name) transferNet -= t.amount;
+    }
+    return {
+      ...w,
+      inflow,
+      outflow,
+      entryCount,
+      balance: w.openingBalance + inflow - outflow + transferNet,
+    };
+  });
+}
+
+export function sumByCategory(
+  transactions: Transaction[],
+  month: string,
+  type: Transaction['type']
+): Record<string, number> {
+  const out: Record<string, number> = {};
+  for (const t of transactions) {
+    if (t.type !== type || monthOf(t.date) !== month) continue;
+    out[t.category] = (out[t.category] ?? 0) + t.amount;
+  }
+  return out;
+}
+
+export interface BudgetLine extends Budget {
+  actual: number;
+  percent: number;
+  variance: number; // limit - actual
+  status: CategoryColor;
+}
+
+// PRD thresholds: green < 75%, yellow 75–99%, red >= 100% of the cap.
+export function budgetStatus(percent: number): CategoryColor {
+  if (percent >= 100) return 'vermilion';
+  if (percent >= 75) return 'amber';
+  return 'volt';
+}
+
+export function budgetLines(budgets: Budget[], transactions: Transaction[], month: string): BudgetLine[] {
+  const spent = sumByCategory(transactions, month, 'EXPENSE');
+  const earned = sumByCategory(transactions, month, 'INCOME');
+  return budgets
+    .filter((b) => b.month === month)
+    .map((b) => {
+      const actual = (b.type === 'EXPENSE' ? spent : earned)[b.category] ?? 0;
+      const percent = b.limit > 0 ? Math.round((actual / b.limit) * 100) : 0;
+      return {
+        ...b,
+        actual,
+        percent,
+        variance: b.limit - actual,
+        status: b.type === 'EXPENSE' ? budgetStatus(percent) : percent >= 100 ? 'volt' : 'cyan',
+      };
+    });
+}

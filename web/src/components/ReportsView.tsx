@@ -1,0 +1,327 @@
+import { Select } from './ui/Select';
+import { DateInput } from './ui/DateInput';
+import React, { useMemo, useState } from 'react';
+import { Download, Printer } from 'lucide-react';
+import { Budget, CurrencyCode, Transaction, WalletWithBalance } from '../types';
+import { formatMoney } from '../utils/format';
+import { CURRENT_MONTH, TODAY, budgetLines, monthLabel, monthOf } from '../utils/finance';
+
+interface ReportsViewProps {
+  transactions: Transaction[];
+  budgets: Budget[];
+  wallets: WalletWithBalance[];
+  currency: CurrencyCode;
+}
+
+const DONUT_COLORS = ['var(--volt)', 'var(--cyan)', 'var(--amber)', 'var(--vermilion)', 'var(--ink-2)', 'var(--ink-3)'];
+
+function downloadCsv(filename: string, rows: (string | number)[][]) {
+  const csv = rows
+    .map((r) => r.map((cell) => `"${String(cell).replace(/"/g, '""')}"`).join(','))
+    .join('\n');
+  const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = filename;
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+export const ReportsView: React.FC<ReportsViewProps> = ({ transactions, budgets, wallets, currency }) => {
+  const [from, setFrom] = useState('2026-10-01');
+  const [to, setTo] = useState(TODAY);
+  const [wallet, setWallet] = useState('ALL');
+  const [category, setCategory] = useState('ALL');
+  const [varianceMonth, setVarianceMonth] = useState(CURRENT_MONTH);
+
+  const categoryOptions = useMemo(
+    () => Array.from(new Set(transactions.map((t) => t.category))).sort(),
+    [transactions]
+  );
+
+  const filtered = useMemo(
+    () =>
+      transactions.filter(
+        (t) =>
+          t.date >= from &&
+          t.date <= to &&
+          (wallet === 'ALL' || t.account === wallet) &&
+          (category === 'ALL' || t.category === category)
+      ),
+    [transactions, from, to, wallet, category]
+  );
+
+  const totalIn = filtered.filter((t) => t.type === 'INCOME').reduce((a, t) => a + t.amount, 0);
+  const totalOut = filtered.filter((t) => t.type === 'EXPENSE').reduce((a, t) => a + t.amount, 0);
+
+  const trend = useMemo(() => {
+    const map = new Map<string, { income: number; expense: number }>();
+    for (const t of filtered) {
+      const m = monthOf(t.date);
+      const row = map.get(m) ?? { income: 0, expense: 0 };
+      if (t.type === 'INCOME') row.income += t.amount;
+      else row.expense += t.amount;
+      map.set(m, row);
+    }
+    return Array.from(map.entries()).sort(([a], [b]) => a.localeCompare(b));
+  }, [filtered]);
+  const trendMax = Math.max(1, ...trend.flatMap(([, r]) => [r.income, r.expense]));
+
+  const distribution = useMemo(() => {
+    const map = new Map<string, number>();
+    for (const t of filtered) {
+      if (t.type !== 'EXPENSE') continue;
+      map.set(t.category, (map.get(t.category) ?? 0) + t.amount);
+    }
+    const sorted = Array.from(map.entries()).sort((a, b) => b[1] - a[1]);
+    const head = sorted.slice(0, 5);
+    const rest = sorted.slice(5).reduce((a, [, v]) => a + v, 0);
+    return rest > 0 ? [...head, ['OTHER', rest] as [string, number]] : head;
+  }, [filtered]);
+
+  const variance = budgetLines(budgets, transactions, varianceMonth);
+  const budgetMonths = Array.from(new Set(budgets.map((b) => b.month))).sort();
+
+  // Donut geometry
+  const R = 54;
+  const C = 2 * Math.PI * R;
+  let offset = 0;
+
+  const exportTransactions = () =>
+    downloadCsv(`nominull-transactions-${from}-to-${to}.csv`, [
+      ['Date', 'Description', 'Type', 'Category', 'Wallet', 'Member', 'Amount (IDR)'],
+      ...filtered.map((t) => [t.date, t.title, t.type, t.category, t.account, t.member, t.amount]),
+    ]);
+
+  const exportVariance = () =>
+    downloadCsv(`nominull-plan-vs-actual-${varianceMonth}.csv`, [
+      ['Month', 'Category', 'Type', 'Plan (IDR)', 'Actual (IDR)', 'Variance (IDR)', 'Used %'],
+      ...variance.map((l) => [l.month, l.category, l.type, l.limit, l.actual, l.variance, l.percent]),
+    ]);
+
+  return (
+    <>
+      <section className="panel no-print" style={{ marginBottom: 16 }}>
+        <div className="filter-bar report-filters">
+          <div className="field">
+            <label className="field-label">FROM</label>
+            <DateInput className="input input-mono" value={from} onChange={(e) => setFrom(e.target.value)} />
+          </div>
+          <div className="field">
+            <label className="field-label">TO</label>
+            <DateInput className="input input-mono" value={to} onChange={(e) => setTo(e.target.value)} />
+          </div>
+          <div className="field">
+            <label className="field-label">WALLET</label>
+            <Select className="select input-mono" value={wallet} onChange={(e) => setWallet(e.target.value)}>
+              <option value="ALL">ALL WALLETS</option>
+              {wallets.map((w) => (
+                <option key={w.id} value={w.name}>
+                  {w.name}
+                </option>
+              ))}
+            </Select>
+          </div>
+          <div className="field">
+            <label className="field-label">CATEGORY</label>
+            <Select className="select input-mono" value={category} onChange={(e) => setCategory(e.target.value)}>
+              <option value="ALL">ALL CATEGORIES</option>
+              {categoryOptions.map((c) => (
+                <option key={c} value={c}>
+                  {c}
+                </option>
+              ))}
+            </Select>
+          </div>
+        </div>
+      </section>
+
+      <section className="kpi-strip">
+        <div className="kpi-card">
+          <div className="kpi-label"><span>INCOME IN RANGE</span></div>
+          <div className="kpi-value t-volt">+{formatMoney(totalIn, currency)}</div>
+          <div className="kpi-foot"><span>{filtered.filter((t) => t.type === 'INCOME').length} ENTRIES</span></div>
+        </div>
+        <div className="kpi-card">
+          <div className="kpi-label"><span>EXPENSE IN RANGE</span></div>
+          <div className="kpi-value t-vermilion">-{formatMoney(totalOut, currency)}</div>
+          <div className="kpi-foot"><span>{filtered.filter((t) => t.type === 'EXPENSE').length} ENTRIES</span></div>
+        </div>
+        <div className="kpi-card hero">
+          <div className="kpi-label"><span>NET CASH FLOW</span></div>
+          <div className="kpi-value">{formatMoney(totalIn - totalOut, currency)}</div>
+          <div className="kpi-foot"><span>{from} → {to}</span></div>
+        </div>
+        <div className="kpi-card">
+          <div className="kpi-label"><span>EXPORT</span></div>
+          <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginTop: 10 }} className="no-print">
+            <button type="button" className="btn btn-ghost btn-sm" onClick={exportTransactions}>
+              <Download size={12} /> CSV
+            </button>
+            <button type="button" className="btn btn-ghost btn-sm" onClick={() => window.print()}>
+              <Printer size={12} /> PDF
+            </button>
+          </div>
+          <div className="kpi-foot"><span>{filtered.length} ROWS IN FILTER</span></div>
+        </div>
+      </section>
+
+      <div className="grid-2">
+        <section className="panel corner-ticks">
+          <div className="panel-header">
+            <div className="panel-title">CASH FLOW TREND</div>
+            <div className="budget-legend font-mono">
+              <span><i className="swatch-volt" /> INCOME</span>
+              <span><i className="swatch-vermilion" /> EXPENSE</span>
+            </div>
+          </div>
+          <div className="panel-body">
+            {trend.length === 0 ? (
+              <div className="font-mono t-dim" style={{ fontSize: 11 }}>NO DATA IN THIS FILTER</div>
+            ) : (
+              <div className="trend-chart">
+                {trend.map(([m, r]) => (
+                  <div key={m} className="trend-col">
+                    <div className="trend-bars">
+                      <div
+                        className="trend-bar swatch-volt"
+                        style={{ height: `${(r.income / trendMax) * 100}%` }}
+                        title={`Income ${formatMoney(r.income, currency)}`}
+                      />
+                      <div
+                        className="trend-bar swatch-vermilion"
+                        style={{ height: `${(r.expense / trendMax) * 100}%` }}
+                        title={`Expense ${formatMoney(r.expense, currency)}`}
+                      />
+                    </div>
+                    <div className="font-mono trend-label">{monthLabel(m)}</div>
+                    <div className="font-mono trend-values">
+                      <span className="t-volt">+{formatMoney(r.income, currency, true)}</span>
+                      <span className="t-vermilion">-{formatMoney(r.expense, currency, true)}</span>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        </section>
+
+        <section className="panel">
+          <div className="panel-header">
+            <div className="panel-title">EXPENSE DISTRIBUTION</div>
+          </div>
+          <div className="panel-body donut-wrap">
+            {distribution.length === 0 ? (
+              <div className="font-mono t-dim" style={{ fontSize: 11 }}>NO EXPENSES IN THIS FILTER</div>
+            ) : (
+              <>
+                <svg viewBox="0 0 140 140" className="donut">
+                  <circle cx="70" cy="70" r={R} fill="none" stroke="var(--border)" strokeWidth="18" />
+                  {distribution.map(([name, value], i) => {
+                    const len = (value / totalOut) * C;
+                    const el = (
+                      <circle
+                        key={name}
+                        cx="70"
+                        cy="70"
+                        r={R}
+                        fill="none"
+                        stroke={DONUT_COLORS[i % DONUT_COLORS.length]}
+                        strokeWidth="18"
+                        strokeDasharray={`${Math.max(0, len - 1.5)} ${C - Math.max(0, len - 1.5)}`}
+                        strokeDashoffset={-offset}
+                        transform="rotate(-90 70 70)"
+                      />
+                    );
+                    offset += len;
+                    return el;
+                  })}
+                  <text x="70" y="66" textAnchor="middle" className="donut-caption">TOTAL OUT</text>
+                  <text x="70" y="82" textAnchor="middle" className="donut-total">
+                    {formatMoney(totalOut, currency, true)}
+                  </text>
+                </svg>
+                <div className="donut-legend">
+                  {distribution.map(([name, value], i) => (
+                    <div key={name} className="donut-legend-row font-mono">
+                      <i style={{ background: DONUT_COLORS[i % DONUT_COLORS.length] }} />
+                      <span>{name}</span>
+                      <span className="t-muted">{Math.round((value / totalOut) * 100)}%</span>
+                      <span>{formatMoney(value, currency, true)}</span>
+                    </div>
+                  ))}
+                </div>
+              </>
+            )}
+          </div>
+        </section>
+      </div>
+
+      <section className="panel" style={{ marginTop: 16 }}>
+        <div className="panel-header">
+          <div className="panel-title">PLAN VS ACTUAL — {monthLabel(varianceMonth)}</div>
+          <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }} className="no-print">
+            <Select
+              className="select input-mono select-caps select-sm"
+
+              value={varianceMonth}
+              onChange={(e) => setVarianceMonth(e.target.value)}
+            >
+              {budgetMonths.map((m) => (
+                <option key={m} value={m}>
+                  {monthLabel(m)}
+                </option>
+              ))}
+            </Select>
+            <button type="button" className="btn btn-ghost btn-sm" onClick={exportVariance}>
+              <Download size={12} /> CSV
+            </button>
+          </div>
+        </div>
+        <div style={{ overflowX: 'auto' }}>
+          <table className="data-table variance-table">
+            <thead>
+              <tr>
+                <th>CATEGORY</th>
+                <th>TYPE</th>
+                <th style={{ textAlign: 'right' }}>PLAN</th>
+                <th style={{ textAlign: 'right' }}>ACTUAL</th>
+                <th style={{ textAlign: 'right' }}>VARIANCE</th>
+                <th style={{ textAlign: 'right' }}>USED</th>
+              </tr>
+            </thead>
+            <tbody>
+              {variance.length === 0 && (
+                <tr>
+                  <td colSpan={6} className="font-mono t-dim" style={{ textAlign: 'center', padding: 24 }}>
+                    NO BUDGETS SET FOR THIS MONTH
+                  </td>
+                </tr>
+              )}
+              {variance.map((l) => {
+                const good = l.type === 'EXPENSE' ? l.variance >= 0 : l.variance <= 0;
+                return (
+                  <tr key={l.id}>
+                    <td className="font-mono" style={{ fontSize: 12, fontWeight: 600 }}>{l.category}</td>
+                    <td>
+                      <span className={`chip ${l.type === 'INCOME' ? 'chip-volt' : ''}`}>
+                        {l.type === 'INCOME' ? 'TARGET' : 'CAP'}
+                      </span>
+                    </td>
+                    <td className="num">{formatMoney(l.limit, currency)}</td>
+                    <td className="num">{formatMoney(l.actual, currency)}</td>
+                    <td className={`num ${good ? 't-volt' : 't-vermilion'}`}>
+                      {l.variance >= 0 ? '+' : '-'}
+                      {formatMoney(Math.abs(l.variance), currency)}
+                    </td>
+                    <td className={`num t-${l.status}`}>{l.percent}%</td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </>
+  );
+};
