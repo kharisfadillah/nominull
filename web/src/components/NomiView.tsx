@@ -128,37 +128,37 @@ export const NomiView: React.FC<NomiViewProps> = ({
       <section className={`panel nomi-chat ${variant === 'float' ? 'nomi-float' : 'corner-ticks'}`}>
         <div className="panel-header">
           <div className="panel-title">
-            <Sparkles size={14} className="t-volt" />
+            <Sparkles size={14} className="text-volt" />
             <span>NOMIMIN // ASSISTANT</span>
           </div>
           <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
             <span className="panel-tag">{aiEnabled ? 'AI MODEL' : variant === 'float' ? 'RULES' : 'BUILT-IN RULES — NO AI KEY SET'}</span>
             {onClose && (
-              <button type="button" className="btn btn-ghost btn-sm btn-icon" aria-label="Close Nomimin" onClick={onClose}>
+              <button type="button" className="btn btn-ghost btn-sm w-(--control-h-sm) pl-0 pr-0" aria-label="Close Nomimin" onClick={onClose}>
                 <X size={13} />
               </button>
             )}
           </div>
         </div>
 
-        <div className="nomi-thread">
+        <div className="h-[52vh] overflow-y-auto p-4 flex flex-col gap-3.5 mobile:h-[46vh] [.nomi-float_&]:flex-1 [.nomi-float_&]:h-auto [.nomi-float_&]:min-h-0">
           {messages.map((m) => (
-            <div key={m.id} className={`nomi-msg ${m.from === 'USER' ? 'from-user' : 'from-nomi'}`}>
-              <div className="font-mono nomi-msg-who">{m.from === 'USER' ? 'YOU' : 'NOMIMIN'}</div>
-              <div className="nomi-bubble">
+            <div key={m.id} className={`flex flex-col gap-1 max-w-[86%] [&.from-user]:self-end [&.from-user]:items-end ${m.from === 'USER' ? 'from-user' : 'from-nomi'}`}>
+              <div className="font-mono tabular-nums text-[9px] tracking-[0.14em] text-ink-3">{m.from === 'USER' ? 'YOU' : 'NOMIMIN'}</div>
+              <div className="py-2.5 px-3 border border-border bg-surface-2 text-[13px] leading-[1.5] flex flex-col gap-2 [&_p]:m-0 [.from-user_&]:border-volt [.from-user_&]:bg-surface-3">
                 {m.text.split('\n').map((line, i) => (
                   <p key={i}>{line}</p>
                 ))}
                 {m.refs && m.refs.length > 0 && (
-                  <div className="nomi-refs font-mono">
+                  <div className="font-mono tabular-nums flex flex-wrap gap-1 text-[10px] text-ink-2 [&_span]:py-0.5 [&_span]:px-1.5 [&_span]:border [&_span]:border-border">
                     {m.refs.map((r) => (
                       <span key={r}>{r}</span>
                     ))}
                   </div>
                 )}
                 {m.draft && (
-                  <div className="nomi-draft">
-                    <div className="nomi-draft-head font-mono">
+                  <div className="flex flex-col gap-2.5 p-3 border border-border-strong bg-bg">
+                    <div className="font-mono tabular-nums flex justify-between items-center text-[15px] font-bold">
                       <span className={`chip ${m.draft.type === 'INCOME' ? 'chip-volt' : 'chip-vermilion'}`}>
                         {m.draft.type}
                       </span>
@@ -167,7 +167,7 @@ export const NomiView: React.FC<NomiViewProps> = ({
                         {formatMoney(m.draft.amount, ctx.currency)}
                       </span>
                     </div>
-                    <dl className="nomi-draft-grid font-mono">
+                    <dl className="font-mono tabular-nums grid grid-cols-[auto_minmax(0,1fr)] gap-y-1 gap-x-3.5 m-0 text-[11px] [&_dt]:text-ink-3 [&_dt]:text-[10px] [&_dt]:tracking-[0.08em] [&_dd]:m-0">
                       <dt>DESCRIPTION</dt>
                       <dd>{m.draft.title}</dd>
                       <dt>CATEGORY</dt>
@@ -197,24 +197,24 @@ export const NomiView: React.FC<NomiViewProps> = ({
             </div>
           ))}
           {thinking && (
-            <div className="nomi-msg from-nomi">
-              <div className="font-mono nomi-msg-who">NOMIMIN</div>
-              <div className="nomi-bubble font-mono t-dim">THINKING…</div>
+            <div className="from-nomi flex flex-col gap-1 max-w-[86%] [&.from-user]:self-end [&.from-user]:items-end">
+              <div className="font-mono tabular-nums text-[9px] tracking-[0.14em] text-ink-3">NOMIMIN</div>
+              <div className="font-mono tabular-nums text-ink-3 py-2.5 px-3 border border-border bg-surface-2 text-[13px] leading-[1.5] flex flex-col gap-2 [&_p]:m-0 [.from-user_&]:border-volt [.from-user_&]:bg-surface-3">THINKING…</div>
             </div>
           )}
           <div ref={endRef} />
         </div>
 
-        <div className="nomi-suggestions">
+        <div className="flex gap-1.5 py-2.5 px-4 overflow-x-auto border-t border-t-border [.nomi-float_&]:flex-nowrap [.nomi-float_&]:overflow-x-auto [.nomi-float_&]:[scrollbar-width:none]">
           {SUGGESTIONS.map((s) => (
-            <button key={s} type="button" className="nomi-chip font-mono" onClick={() => send(s)}>
+            <button key={s} type="button" className="font-mono tabular-nums shrink-0 py-1.5 px-2.25 text-[10px] bg-transparent border border-border-strong text-ink-2 cursor-pointer whitespace-nowrap hover:text-volt hover:border-volt [.nomi-float_&]:shrink-0 [.nomi-float_&]:whitespace-nowrap" onClick={() => send(s)}>
               {s}
             </button>
           ))}
         </div>
 
         <form
-          className="nomi-input"
+          className="nomi-input flex gap-2 py-3 px-4 border-t border-t-border"
           onSubmit={(e) => {
             e.preventDefault();
             send(input);
@@ -242,13 +242,13 @@ export const NomiView: React.FC<NomiViewProps> = ({
       <section className="panel">
         <div className="panel-header">
           <div className="panel-title">
-            <TriangleAlert size={14} className="t-amber" />
+            <TriangleAlert size={14} className="text-amber" />
             <span>INSIGHTS &amp; EARLY WARNINGS</span>
           </div>
         </div>
         <div className="panel-body" style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
           {insights.length === 0 && (
-            <div className="font-mono t-dim" style={{ fontSize: 11 }}>
+            <div className="font-mono tabular-nums text-ink-3" style={{ fontSize: 11 }}>
               NOT ENOUGH DATA YET
             </div>
           )}

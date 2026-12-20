@@ -79,7 +79,7 @@ export const FamilyVaultsView: React.FC<FamilyVaultsViewProps> = ({
       <section className="panel corner-ticks">
         <div className="panel-header">
           <div className="panel-title">
-            <Scale size={14} className="t-cyan" />
+            <Scale size={14} className="text-cyan" />
             <span>HOUSEHOLD SHARED SPLIT &amp; SETTLEMENT ENGINE</span>
           </div>
           {pair ? (
@@ -105,19 +105,19 @@ export const FamilyVaultsView: React.FC<FamilyVaultsViewProps> = ({
         </div>
 
         <div className="panel-body">
-          <div className="grid-3">
+          <div className="grid grid-cols-[repeat(3,1fr)] gap-3.5 [&>*]:min-w-0 tablet:grid-cols-[1fr]">
             {rows.map((r) => (
               <div
                 key={r.name}
                 style={{ background: 'var(--surface-2)', border: '1px solid var(--border)', padding: 16 }}
               >
-                <div className="font-mono t-muted" style={{ fontSize: 10, letterSpacing: '0.12em' }}>
+                <div className="font-mono tabular-nums text-ink-2" style={{ fontSize: 10, letterSpacing: '0.12em' }}>
                   {r.name} // SHARE ({r.percent}%)
                 </div>
-                <div className="font-mono" style={{ fontSize: 22, fontWeight: 700, marginTop: 8 }}>
+                <div className="font-mono tabular-nums" style={{ fontSize: 22, fontWeight: 700, marginTop: 8 }}>
                   {formatMoney(r.paid, currency)}
                 </div>
-                <div className="font-mono t-dim" style={{ fontSize: 11, marginTop: 6 }}>
+                <div className="font-mono tabular-nums text-ink-3" style={{ fontSize: 11, marginTop: 6 }}>
                   TARGET SHARE: {formatMoney(r.target, currency)}
                 </div>
               </div>
@@ -130,19 +130,19 @@ export const FamilyVaultsView: React.FC<FamilyVaultsViewProps> = ({
                 padding: 16,
               }}
             >
-              <div className="font-mono t-cyan" style={{ fontSize: 10, letterSpacing: '0.12em' }}>
+              <div className="font-mono tabular-nums text-cyan" style={{ fontSize: 10, letterSpacing: '0.12em' }}>
                 NET MONTHLY SETTLEMENT
               </div>
               {people.length < 2 ? (
-                <div className="font-mono" style={{ fontSize: 11, marginTop: 8, color: 'var(--ink)', lineHeight: 1.5 }}>
+                <div className="font-mono tabular-nums" style={{ fontSize: 11, marginTop: 8, color: 'var(--ink)', lineHeight: 1.5 }}>
                   A SPLIT NEEDS TWO PEOPLE. SHARE THE INVITE CODE BELOW SO YOUR PARTNER CAN JOIN.
                 </div>
               ) : pair ? (
                 <>
-                  <div className="font-mono t-cyan" style={{ fontSize: 22, fontWeight: 700, marginTop: 8 }}>
+                  <div className="font-mono tabular-nums text-cyan" style={{ fontSize: 22, fontWeight: 700, marginTop: 8 }}>
                     {formatMoney(settlement, currency)}
                   </div>
-                  <div className="font-mono" style={{ fontSize: 11, marginTop: 6, color: 'var(--ink)' }}>
+                  <div className="font-mono tabular-nums" style={{ fontSize: 11, marginTop: 6, color: 'var(--ink)' }}>
                     {settlement === 0
                       ? 'ALL BALANCED — NO TRANSFER NEEDED'
                       : rows[0].delta > 0
@@ -151,7 +151,7 @@ export const FamilyVaultsView: React.FC<FamilyVaultsViewProps> = ({
                   </div>
                 </>
               ) : (
-                <div className="font-mono" style={{ fontSize: 11, marginTop: 8, color: 'var(--ink)', lineHeight: 1.7 }}>
+                <div className="font-mono tabular-nums" style={{ fontSize: 11, marginTop: 8, color: 'var(--ink)', lineHeight: 1.7 }}>
                   {rows.every((r) => r.delta === 0)
                     ? 'ALL BALANCED — NO TRANSFER NEEDED'
                     : rows.map((r) => (
@@ -165,7 +165,7 @@ export const FamilyVaultsView: React.FC<FamilyVaultsViewProps> = ({
           </div>
 
           <div
-            className="font-mono t-dim"
+            className="font-mono tabular-nums text-ink-3"
             style={{
               marginTop: 12,
               padding: '10px 12px',
@@ -196,21 +196,21 @@ export const FamilyVaultsView: React.FC<FamilyVaultsViewProps> = ({
           </div>
           <span className="panel-tag">{household.name.toUpperCase()}</span>
         </div>
-        <div className="panel-body household-access">
+        <div className="panel-body grid grid-cols-[1fr_1fr] gap-6 mobile:grid-cols-[1fr]">
           <div>
             <div className="field-label">MEMBERS WITH A LOGIN</div>
-            <div className="font-mono" style={{ fontSize: 12, marginTop: 6, lineHeight: 1.7 }}>
+            <div className="font-mono tabular-nums" style={{ fontSize: 12, marginTop: 6, lineHeight: 1.7 }}>
               {people.map((m) => (
                 <div key={m.name}>
-                  {m.name} <span className="t-dim">— {m.fullName}</span>
+                  {m.name} <span className="text-ink-3">— {m.fullName}</span>
                 </div>
               ))}
             </div>
           </div>
           <div>
             <div className="field-label">INVITE CODE</div>
-            <div className="font-mono t-volt invite-code">{household.inviteCode}</div>
-            <div className="font-mono t-dim" style={{ fontSize: 10, marginTop: 6, lineHeight: 1.5 }}>
+            <div className="font-mono tabular-nums text-volt text-[22px] font-bold tracking-[0.18em] mt-1.5 select-all">{household.inviteCode}</div>
+            <div className="font-mono tabular-nums text-ink-3" style={{ fontSize: 10, marginTop: 6, lineHeight: 1.5 }}>
               A FAMILY MEMBER ENTERS THIS CODE WHEN CREATING AN ACCOUNT TO JOIN THIS HOUSEHOLD.
               ANYONE WITH THE CODE SEES ALL DATA HERE.
             </div>
@@ -222,7 +222,7 @@ export const FamilyVaultsView: React.FC<FamilyVaultsViewProps> = ({
       <section className="panel">
         <div className="panel-header">
           <div className="panel-title">
-            <Shield size={14} className="t-volt" />
+            <Shield size={14} className="text-volt" />
             <span>RING-FENCED VAULTS &amp; EMERGENCY RUNWAY</span>
           </div>
           <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
@@ -241,11 +241,11 @@ export const FamilyVaultsView: React.FC<FamilyVaultsViewProps> = ({
 
         <div className="panel-body">
           {vaults.length === 0 && (
-            <div className="font-mono t-dim" style={EMPTY_NOTE}>
+            <div className="font-mono tabular-nums text-ink-3" style={EMPTY_NOTE}>
               NO VAULTS YET. CREATE ONE FOR AN EMERGENCY FUND, EDUCATION OR TAX RESERVE.
             </div>
           )}
-          <div className="grid-3">
+          <div className="grid grid-cols-[repeat(3,1fr)] gap-3.5 [&>*]:min-w-0 tablet:grid-cols-[1fr]">
             {vaults.map((v) => {
               const pct = Math.min(100, Math.round((v.balance / v.target) * 100));
               const accentClass =
@@ -270,27 +270,27 @@ export const FamilyVaultsView: React.FC<FamilyVaultsViewProps> = ({
                 >
                   <div>
                     <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 8 }}>
-                      <span className="font-mono t-dim" style={{ fontSize: 10 }}>
+                      <span className="font-mono tabular-nums text-ink-3" style={{ fontSize: 10 }}>
                         {v.code}
                       </span>
-                      <span className={`font-mono ${accentClass}`} style={{ fontSize: 11, fontWeight: 700 }}>
+                      <span className={`font-mono tabular-nums ${accentClass}`} style={{ fontSize: 11, fontWeight: 700 }}>
                         {pct}%
                       </span>
                     </div>
-                    <div className="font-display" style={{ fontSize: 22, fontWeight: 800 }}>
+                    <div className="font-display uppercase tracking-[0.03em]" style={{ fontSize: 22, fontWeight: 800 }}>
                       {v.name}
                     </div>
-                    <div className={`font-mono ${accentClass}`} style={{ fontSize: 22, fontWeight: 700, marginTop: 8 }}>
+                    <div className={`font-mono tabular-nums ${accentClass}`} style={{ fontSize: 22, fontWeight: 700, marginTop: 8 }}>
                       {formatMoney(v.balance, currency)}
                     </div>
-                    <div className="font-mono t-dim" style={{ fontSize: 11, marginTop: 2 }}>
+                    <div className="font-mono tabular-nums text-ink-3" style={{ fontSize: 11, marginTop: 2 }}>
                       TARGET: {formatMoney(v.target, currency)}
                     </div>
 
                     <div style={{ marginTop: 12 }}>
                       <SegmentedBar percent={pct} accent={v.accent} segments={20} />
                     </div>
-                    <p className="t-muted" style={{ fontSize: 12, marginTop: 10, lineHeight: 1.45 }}>
+                    <p className="text-ink-2" style={{ fontSize: 12, marginTop: 10, lineHeight: 1.45 }}>
                       {v.note}
                     </p>
                   </div>
@@ -304,7 +304,7 @@ export const FamilyVaultsView: React.FC<FamilyVaultsViewProps> = ({
                       paddingTop: 12,
                     }}
                   >
-                    <span className="font-mono t-dim" style={{ fontSize: 10 }}>
+                    <span className="font-mono tabular-nums text-ink-3" style={{ fontSize: 10 }}>
                       AUTO: +{formatMoney(v.monthlyContribution, currency, true)}/MO
                     </span>
                     <button
@@ -333,7 +333,7 @@ export const FamilyVaultsView: React.FC<FamilyVaultsViewProps> = ({
         </div>
         <div className="panel-body">
           {wallets.length === 0 && (
-            <div className="font-mono t-dim" style={EMPTY_NOTE}>
+            <div className="font-mono tabular-nums text-ink-3" style={EMPTY_NOTE}>
               NO WALLETS YET.
             </div>
           )}
@@ -351,15 +351,15 @@ export const FamilyVaultsView: React.FC<FamilyVaultsViewProps> = ({
                 }}
               >
                 <div>
-                  <div className="font-mono" style={{ fontWeight: 600, fontSize: 12 }}>
+                  <div className="font-mono tabular-nums" style={{ fontWeight: 600, fontSize: 12 }}>
                     {acc.name}
                   </div>
-                  <div className="font-mono t-dim" style={{ fontSize: 10, marginTop: 3 }}>
+                  <div className="font-mono tabular-nums text-ink-3" style={{ fontSize: 10, marginTop: 3 }}>
                     {acc.institution} • {acc.kind} • OWNER: {acc.owner}
                   </div>
                 </div>
                 <div style={{ textAlign: 'right' }}>
-                  <div className="font-mono" style={{ fontWeight: 700, fontSize: 15 }}>
+                  <div className="font-mono tabular-nums" style={{ fontWeight: 700, fontSize: 15 }}>
                     {formatMoney(acc.balance, currency)}
                   </div>
                 </div>
@@ -375,10 +375,10 @@ export const FamilyVaultsView: React.FC<FamilyVaultsViewProps> = ({
             <div>
               <div className="drawer-head">
                 <div>
-                  <div className="font-mono t-volt" style={{ fontSize: 10, letterSpacing: '0.14em' }}>
+                  <div className="font-mono tabular-nums text-volt" style={{ fontSize: 10, letterSpacing: '0.14em' }}>
                     VAULT // RING-FENCED RESERVE
                   </div>
-                  <div className="font-display" style={{ fontSize: 24, fontWeight: 800 }}>
+                  <div className="font-display uppercase tracking-[0.03em]" style={{ fontSize: 24, fontWeight: 800 }}>
                     NEW VAULT
                   </div>
                 </div>

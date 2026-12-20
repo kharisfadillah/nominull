@@ -86,9 +86,9 @@ export const RecurringView: React.FC<RecurringViewProps> = ({
         <div className="kpi-card">
           <div className="kpi-label">
             <span>RECURRING INFLOW / MO</span>
-            <ArrowDownLeft size={14} className="t-volt" />
+            <ArrowDownLeft size={14} className="text-volt" />
           </div>
-          <div className="kpi-value t-volt">+{formatMoney(activeInflow, currency)}</div>
+          <div className="kpi-value text-volt">+{formatMoney(activeInflow, currency)}</div>
           <div className="kpi-foot">
             <span>{inflows.filter((r) => r.active).length} ACTIVE STREAMS</span>
             <span>FIXED BASELINE</span>
@@ -98,9 +98,9 @@ export const RecurringView: React.FC<RecurringViewProps> = ({
         <div className="kpi-card">
           <div className="kpi-label">
             <span>RECURRING OUTFLOW / MO</span>
-            <ArrowUpRight size={14} className="t-vermilion" />
+            <ArrowUpRight size={14} className="text-vermilion" />
           </div>
-          <div className="kpi-value t-vermilion">-{formatMoney(activeOutflow, currency)}</div>
+          <div className="kpi-value text-vermilion">-{formatMoney(activeOutflow, currency)}</div>
           <div className="kpi-foot">
             <span>{outflows.filter((r) => r.active).length} ACTIVE OBLIGATIONS</span>
             <span>FIXED BURN</span>
@@ -137,10 +137,10 @@ export const RecurringView: React.FC<RecurringViewProps> = ({
         <div className="panel-header">
           <div className="panel-title">31-DAY CASHFLOW SCHEDULE // {monthLabel(CURRENT_MONTH)}</div>
           <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
-            <span className="font-mono" style={{ fontSize: 10, display: 'flex', alignItems: 'center', gap: 5 }}>
+            <span className="font-mono tabular-nums" style={{ fontSize: 10, display: 'flex', alignItems: 'center', gap: 5 }}>
               <span className="cal-pip in" /> INFLOW DAY
             </span>
-            <span className="font-mono" style={{ fontSize: 10, display: 'flex', alignItems: 'center', gap: 5 }}>
+            <span className="font-mono tabular-nums" style={{ fontSize: 10, display: 'flex', alignItems: 'center', gap: 5 }}>
               <span className="cal-pip out" /> BILL DAY
             </span>
             <button type="button" className="btn btn-primary btn-sm" onClick={() => setShowAdd(true)}>
@@ -149,7 +149,7 @@ export const RecurringView: React.FC<RecurringViewProps> = ({
           </div>
         </div>
         <div className="panel-body">
-          <div className="calendar-strip">
+          <div className="grid grid-cols-31 gap-0.75 mobile:grid-cols-11">
             {Array.from({ length: 31 }).map((_, idx) => {
               const day = idx + 1;
               const dayItems = recurring.filter((r) => r.active && r.dayOfMonth === day);
@@ -157,7 +157,7 @@ export const RecurringView: React.FC<RecurringViewProps> = ({
               return (
                 <div
                   key={day}
-                  className={`cal-day ${isToday ? 'today' : ''}`}
+                  className={`bg-surface-2 border border-border py-1.5 px-0.5 flex flex-col items-center gap-1 min-h-13.5 relative [&.today]:border-ink [&.today]:bg-surface-3 cal-day ${isToday ? 'today' : ''}`}
                   title={
                     dayItems.length
                       ? dayItems
@@ -169,7 +169,7 @@ export const RecurringView: React.FC<RecurringViewProps> = ({
                       : `Day ${day}`
                   }
                 >
-                  <span className="cal-day-num">{String(day).padStart(2, '0')}</span>
+                  <span className="font-mono text-[9px] text-ink-3 [.cal-day.today_&]:text-ink [.cal-day.today_&]:font-bold">{String(day).padStart(2, '0')}</span>
                   <div style={{ display: 'flex', flexDirection: 'column', gap: 3 }}>
                     {dayItems.map((item) => (
                       <span
@@ -190,7 +190,7 @@ export const RecurringView: React.FC<RecurringViewProps> = ({
         {/* Recurring Inflows */}
         <div className="panel">
           <div className="panel-header">
-            <div className="panel-title t-volt">RECURRING INCOME ({inflows.length})</div>
+            <div className="panel-title">RECURRING INCOME ({inflows.length})</div>
             <span className="panel-tag">INFLOW STREAMS</span>
           </div>
           <div className="panel-body" style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
@@ -212,13 +212,13 @@ export const RecurringView: React.FC<RecurringViewProps> = ({
                   <div style={{ fontWeight: 600, display: 'flex', alignItems: 'center', gap: 8 }}>
                     <span>{item.title}</span>
                   </div>
-                  <div className="font-mono t-dim" style={{ fontSize: 10, marginTop: 4 }}>
+                  <div className="font-mono tabular-nums text-ink-3" style={{ fontSize: 10, marginTop: 4 }}>
                     DAY {String(item.dayOfMonth).padStart(2, '0')} • {item.frequency} • {item.member} •{' '}
                     {item.autoDebit ? 'AUTO-CREDIT' : 'MANUAL'}
                   </div>
                 </div>
                 <div style={{ textAlign: 'right', display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: 6 }}>
-                  <div className="font-mono t-volt" style={{ fontWeight: 700, fontSize: 15 }}>
+                  <div className="font-mono tabular-nums text-volt" style={{ fontWeight: 700, fontSize: 15 }}>
                     +{formatMoney(item.amount, currency)}
                   </div>
                   <div style={{ display: 'flex', gap: 6 }}>
@@ -248,7 +248,7 @@ export const RecurringView: React.FC<RecurringViewProps> = ({
         {/* Recurring Outflows */}
         <div className="panel">
           <div className="panel-header">
-            <div className="panel-title t-vermilion">RECURRING EXPENSES ({outflows.length})</div>
+            <div className="panel-title">RECURRING EXPENSES ({outflows.length})</div>
             <span className="panel-tag">FIXED OBLIGATIONS</span>
           </div>
           <div className="panel-body" style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
@@ -270,13 +270,13 @@ export const RecurringView: React.FC<RecurringViewProps> = ({
                   <div style={{ fontWeight: 600, display: 'flex', alignItems: 'center', gap: 8 }}>
                     <span>{item.title}</span>
                   </div>
-                  <div className="font-mono t-dim" style={{ fontSize: 10, marginTop: 4 }}>
+                  <div className="font-mono tabular-nums text-ink-3" style={{ fontSize: 10, marginTop: 4 }}>
                     DAY {String(item.dayOfMonth).padStart(2, '0')} • {item.category} • {item.member} •{' '}
                     {item.autoDebit ? 'AUTO-DEBIT' : 'MANUAL'}
                   </div>
                 </div>
                 <div style={{ textAlign: 'right', display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: 6 }}>
-                  <div className="font-mono t-vermilion" style={{ fontWeight: 700, fontSize: 15 }}>
+                  <div className="font-mono tabular-nums text-vermilion" style={{ fontWeight: 700, fontSize: 15 }}>
                     -{formatMoney(item.amount, currency)}
                   </div>
                   <div style={{ display: 'flex', gap: 6 }}>
@@ -311,10 +311,10 @@ export const RecurringView: React.FC<RecurringViewProps> = ({
             <div>
               <div className="drawer-head">
                 <div>
-                  <div className="font-mono t-volt" style={{ fontSize: 10, letterSpacing: '0.14em' }}>
+                  <div className="font-mono tabular-nums text-volt" style={{ fontSize: 10, letterSpacing: '0.14em' }}>
                     AUTOMATION // RULE
                   </div>
-                  <div className="font-display" style={{ fontSize: 24, fontWeight: 800 }}>
+                  <div className="font-display uppercase tracking-[0.03em]" style={{ fontSize: 24, fontWeight: 800 }}>
                     NEW RECURRING CASHFLOW
                   </div>
                 </div>

@@ -102,7 +102,7 @@ export const ReportsView: React.FC<ReportsViewProps> = ({ transactions, budgets,
   return (
     <>
       <section className="panel no-print" style={{ marginBottom: 16 }}>
-        <div className="filter-bar report-filters">
+        <div className="report-filters items-center justify-between flex-wrap py-3 px-4 border-b border-b-border bg-surface-2 grid grid-cols-4 gap-3 mobile:grid-cols-[1fr_1fr]">
           <div className="field">
             <label className="field-label">FROM</label>
             <DateInput className="input input-mono" value={from} onChange={(e) => setFrom(e.target.value)} />
@@ -139,12 +139,12 @@ export const ReportsView: React.FC<ReportsViewProps> = ({ transactions, budgets,
       <section className="kpi-strip">
         <div className="kpi-card">
           <div className="kpi-label"><span>INCOME IN RANGE</span></div>
-          <div className="kpi-value t-volt">+{formatMoney(totalIn, currency)}</div>
+          <div className="kpi-value text-volt">+{formatMoney(totalIn, currency)}</div>
           <div className="kpi-foot"><span>{filtered.filter((t) => t.type === 'INCOME').length} ENTRIES</span></div>
         </div>
         <div className="kpi-card">
           <div className="kpi-label"><span>EXPENSE IN RANGE</span></div>
-          <div className="kpi-value t-vermilion">-{formatMoney(totalOut, currency)}</div>
+          <div className="kpi-value text-vermilion">-{formatMoney(totalOut, currency)}</div>
           <div className="kpi-foot"><span>{filtered.filter((t) => t.type === 'EXPENSE').length} ENTRIES</span></div>
         </div>
         <div className="kpi-card hero">
@@ -170,34 +170,34 @@ export const ReportsView: React.FC<ReportsViewProps> = ({ transactions, budgets,
         <section className="panel corner-ticks">
           <div className="panel-header">
             <div className="panel-title">CASH FLOW TREND</div>
-            <div className="budget-legend font-mono">
+            <div className="font-mono tabular-nums flex gap-3 text-[10px] text-ink-2 [&_i]:inline-block [&_i]:w-2 [&_i]:h-2 [&_i]:mr-1.25">
               <span><i className="swatch-volt" /> INCOME</span>
               <span><i className="swatch-vermilion" /> EXPENSE</span>
             </div>
           </div>
           <div className="panel-body">
             {trend.length === 0 ? (
-              <div className="font-mono t-dim" style={{ fontSize: 11 }}>NO DATA IN THIS FILTER</div>
+              <div className="font-mono tabular-nums text-ink-3" style={{ fontSize: 11 }}>NO DATA IN THIS FILTER</div>
             ) : (
-              <div className="trend-chart">
+              <div className="flex items-end gap-4.5 min-h-[240px]">
                 {trend.map(([m, r]) => (
-                  <div key={m} className="trend-col">
-                    <div className="trend-bars">
+                  <div key={m} className="flex-1 min-w-0 flex flex-col gap-1.5 items-center">
+                    <div className="flex items-end justify-center gap-1 h-[180px] w-full border-b border-b-border-strong">
                       <div
-                        className="trend-bar swatch-volt"
+                        className="swatch-volt w-[min(34px,40%)] min-h-0.5"
                         style={{ height: `${(r.income / trendMax) * 100}%` }}
                         title={`Income ${formatMoney(r.income, currency)}`}
                       />
                       <div
-                        className="trend-bar swatch-vermilion"
+                        className="swatch-vermilion w-[min(34px,40%)] min-h-0.5"
                         style={{ height: `${(r.expense / trendMax) * 100}%` }}
                         title={`Expense ${formatMoney(r.expense, currency)}`}
                       />
                     </div>
-                    <div className="font-mono trend-label">{monthLabel(m)}</div>
-                    <div className="font-mono trend-values">
-                      <span className="t-volt">+{formatMoney(r.income, currency, true)}</span>
-                      <span className="t-vermilion">-{formatMoney(r.expense, currency, true)}</span>
+                    <div className="font-mono tabular-nums text-[10px] tracking-[0.1em] text-ink-2">{monthLabel(m)}</div>
+                    <div className="font-mono tabular-nums flex flex-col items-center text-[10px]">
+                      <span className="text-volt">+{formatMoney(r.income, currency, true)}</span>
+                      <span className="text-vermilion">-{formatMoney(r.expense, currency, true)}</span>
                     </div>
                   </div>
                 ))}
@@ -210,12 +210,12 @@ export const ReportsView: React.FC<ReportsViewProps> = ({ transactions, budgets,
           <div className="panel-header">
             <div className="panel-title">EXPENSE DISTRIBUTION</div>
           </div>
-          <div className="panel-body donut-wrap">
+          <div className="panel-body flex items-center gap-4.5 mobile:flex-col mobile:items-stretch">
             {distribution.length === 0 ? (
-              <div className="font-mono t-dim" style={{ fontSize: 11 }}>NO EXPENSES IN THIS FILTER</div>
+              <div className="font-mono tabular-nums text-ink-3" style={{ fontSize: 11 }}>NO EXPENSES IN THIS FILTER</div>
             ) : (
               <>
-                <svg viewBox="0 0 140 140" className="donut">
+                <svg viewBox="0 0 140 140" className="w-[170px] shrink-0 mobile:self-center">
                   <circle cx="70" cy="70" r={R} fill="none" stroke="var(--border)" strokeWidth="18" />
                   {distribution.map(([name, value], i) => {
                     const len = (value / totalOut) * C;
@@ -236,17 +236,17 @@ export const ReportsView: React.FC<ReportsViewProps> = ({ transactions, budgets,
                     offset += len;
                     return el;
                   })}
-                  <text x="70" y="66" textAnchor="middle" className="donut-caption">TOTAL OUT</text>
-                  <text x="70" y="82" textAnchor="middle" className="donut-total">
+                  <text x="70" y="66" textAnchor="middle" className="font-mono text-[7px] tracking-[0.12em] fill-ink-3">TOTAL OUT</text>
+                  <text x="70" y="82" textAnchor="middle" className="font-mono text-[11px] font-bold fill-ink">
                     {formatMoney(totalOut, currency, true)}
                   </text>
                 </svg>
-                <div className="donut-legend">
+                <div className="flex-1 min-w-0 flex flex-col gap-1.75">
                   {distribution.map(([name, value], i) => (
-                    <div key={name} className="donut-legend-row font-mono">
+                    <div key={name} className="font-mono tabular-nums grid grid-cols-[8px_minmax(0,1fr)_auto_auto] items-center gap-2 text-[11px] [&_i]:w-2 [&_i]:h-2">
                       <i style={{ background: DONUT_COLORS[i % DONUT_COLORS.length] }} />
                       <span>{name}</span>
-                      <span className="t-muted">{Math.round((value / totalOut) * 100)}%</span>
+                      <span className="text-ink-2">{Math.round((value / totalOut) * 100)}%</span>
                       <span>{formatMoney(value, currency, true)}</span>
                     </div>
                   ))}
@@ -279,7 +279,7 @@ export const ReportsView: React.FC<ReportsViewProps> = ({ transactions, budgets,
           </div>
         </div>
         <div style={{ overflowX: 'auto' }}>
-          <table className="data-table variance-table">
+          <table className="data-table mobile:[&_th:nth-child(2)]:hidden mobile:[&_td:nth-child(2)]:hidden">
             <thead>
               <tr>
                 <th>CATEGORY</th>
@@ -293,7 +293,7 @@ export const ReportsView: React.FC<ReportsViewProps> = ({ transactions, budgets,
             <tbody>
               {variance.length === 0 && (
                 <tr>
-                  <td colSpan={6} className="font-mono t-dim" style={{ textAlign: 'center', padding: 24 }}>
+                  <td colSpan={6} className="font-mono tabular-nums text-ink-3" style={{ textAlign: 'center', padding: 24 }}>
                     NO BUDGETS SET FOR THIS MONTH
                   </td>
                 </tr>
@@ -302,7 +302,7 @@ export const ReportsView: React.FC<ReportsViewProps> = ({ transactions, budgets,
                 const good = l.type === 'EXPENSE' ? l.variance >= 0 : l.variance <= 0;
                 return (
                   <tr key={l.id}>
-                    <td className="font-mono" style={{ fontSize: 12, fontWeight: 600 }}>{l.category}</td>
+                    <td className="font-mono tabular-nums" style={{ fontSize: 12, fontWeight: 600 }}>{l.category}</td>
                     <td>
                       <span className={`chip ${l.type === 'INCOME' ? 'chip-volt' : ''}`}>
                         {l.type === 'INCOME' ? 'TARGET' : 'CAP'}

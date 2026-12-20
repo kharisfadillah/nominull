@@ -89,15 +89,15 @@ export const CategoriesView: React.FC<CategoriesViewProps> = ({
           {[...ordered, ...orphans].map((c) => (
             <div
               key={c.id}
-              className="category-row"
+              className="flex items-center gap-2.5 py-2.25 px-3 bg-surface-2 border border-border"
               style={{ opacity: c.active ? 1 : 0.45, marginLeft: c.parent ? 22 : 0 }}
             >
               <span className={`category-swatch swatch-${c.color}`} />
               <div style={{ minWidth: 0, flex: 1 }}>
-                <div className="font-mono" style={{ fontSize: 12, fontWeight: 600 }}>
+                <div className="font-mono tabular-nums" style={{ fontSize: 12, fontWeight: 600 }}>
                   {c.name}
                 </div>
-                <div className="font-mono t-dim" style={{ fontSize: 10, marginTop: 2 }}>
+                <div className="font-mono tabular-nums text-ink-3" style={{ fontSize: 10, marginTop: 2 }}>
                   {c.parent ? `SUB OF ${c.parent} • ` : ''}
                   {c.custom ? 'CUSTOM' : 'DEFAULT'} • {usage(c.name)} ENTRIES
                   {!c.active ? ' • DISABLED' : ''}
@@ -127,7 +127,7 @@ export const CategoriesView: React.FC<CategoriesViewProps> = ({
 
   return (
     <>
-      <div className="notice font-mono" style={{ marginBottom: 16 }}>
+      <div className="notice font-mono tabular-nums" style={{ marginBottom: 16 }}>
         DISABLING A CATEGORY HIDES IT FROM NEW ENTRIES. EXISTING TRANSACTIONS KEEP THEIR CATEGORY.
       </div>
       <div className="grid-equal-2">
@@ -141,10 +141,10 @@ export const CategoriesView: React.FC<CategoriesViewProps> = ({
             <div>
               <div className="drawer-head">
                 <div>
-                  <div className="font-mono" style={{ fontSize: 10, color: 'var(--volt)', letterSpacing: '0.14em' }}>
+                  <div className="font-mono tabular-nums" style={{ fontSize: 10, color: 'var(--volt)', letterSpacing: '0.14em' }}>
                     CATEGORIES // {editingId ? 'EDIT' : 'NEW'}
                   </div>
-                  <div className="font-display" style={{ fontSize: 24, fontWeight: 800, marginTop: 2 }}>
+                  <div className="font-display uppercase tracking-[0.03em]" style={{ fontSize: 24, fontWeight: 800, marginTop: 2 }}>
                     {editingId ? 'EDIT CATEGORY' : 'CREATE CATEGORY'}
                   </div>
                 </div>
@@ -211,14 +211,14 @@ export const CategoriesView: React.FC<CategoriesViewProps> = ({
                         aria-label={c}
                       >
                         <span className={`category-swatch swatch-${c}`} />
-                        <span className="font-mono" style={{ fontSize: 10 }}>
+                        <span className="font-mono tabular-nums" style={{ fontSize: 10 }}>
                           {c.toUpperCase()}
                         </span>
                       </button>
                     ))}
                   </div>
                 </div>
-                {error && <div className="notice notice-vermilion font-mono">{error}</div>}
+                {error && <div className="notice notice-vermilion font-mono tabular-nums">{error}</div>}
               </form>
             </div>
             <div className="drawer-foot">

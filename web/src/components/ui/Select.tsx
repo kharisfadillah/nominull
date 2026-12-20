@@ -116,19 +116,19 @@ export function Select({ value, onChange, children, className = '', disabled, se
           }
         }}
       >
-        <span className="combo-value">{selected?.label ?? '—'}</span>
+        <span className="flex-1 min-w-0 overflow-hidden text-ellipsis whitespace-nowrap">{selected?.label ?? '—'}</span>
       </button>
       {open &&
         createPortal(
           <div
             ref={popRef}
-            className={`popover combo-pop ${small ? 'combo-pop-sm' : ''}`}
+            className={`fixed z-300 [box-sizing:border-box] flex flex-col bg-surface border border-border-strong border-t-2 border-t-volt [box-shadow:0_16px_40px_rgba(0,0,0,0.35)] animate-[modal-in_0.12s_ease-out] combo-pop ${small ? 'combo-pop-sm' : ''}`}
             style={style}
             onKeyDown={onKey}
             onMouseDown={(e) => e.stopPropagation()}
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="combo-search">
+            <div className="flex items-center gap-2 py-0 px-2.75 h-(--control-h) shrink-0 border-b border-b-border text-ink-3 [&_input]:flex-1 [&_input]:min-w-0 [&_input]:[background:none] [&_input]:border-0 [&_input]:outline-none [&_input]:text-ink [&_input]:font-sans [&_input]:text-[13px] [&_input::placeholder]:text-ink-3">
               <Search size={13} />
               <input
                 autoFocus
@@ -140,8 +140,8 @@ export function Select({ value, onChange, children, className = '', disabled, se
                 }}
               />
             </div>
-            <div className="combo-list" role="listbox" ref={listRef}>
-              {filtered.length === 0 && <div className="combo-empty">NO MATCH</div>}
+            <div className="overflow-y-auto max-h-[232px] p-1" role="listbox" ref={listRef}>
+              {filtered.length === 0 && <div className="py-3.5 px-2 text-center font-mono text-[10px] tracking-[0.1em] text-ink-3">NO MATCH</div>}
               {filtered.map((o, i) => (
                 <button
                   key={o.value}
@@ -151,11 +151,11 @@ export function Select({ value, onChange, children, className = '', disabled, se
                   aria-selected={o.value === value}
                   data-cursor={i === cursor}
                   disabled={o.disabled}
-                  className="combo-item"
+                  className="flex items-center justify-between gap-2.5 w-full min-h-8 py-0 px-2 [background:none] border-0 border-l-2 border-l-transparent text-ink-2 font-mono text-[12px] text-left cursor-pointer data-[cursor=true]:bg-surface-3 data-[cursor=true]:text-ink data-[cursor=true]:border-l-volt aria-selected:text-ink [&_svg]:text-volt [&_svg]:shrink-0 disabled:opacity-40 disabled:cursor-not-allowed"
                   onMouseEnter={() => setCursor(i)}
                   onClick={() => pick(o)}
                 >
-                  <span className="combo-item-label">{o.label}</span>
+                  <span className="min-w-0 overflow-hidden text-ellipsis whitespace-nowrap">{o.label}</span>
                   {o.value === value && <Check size={13} />}
                 </button>
               ))}
