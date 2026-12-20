@@ -710,7 +710,6 @@ const Workspace: React.FC<WorkspaceProps> = ({ initial, theme, setTheme, onSigne
           onClose={() => setProfileOpen(false)}
           onSaved={(patch, message) => {
             setMe((prev) => ({ ...prev, ...patch }));
-            setProfileOpen(false);
             showToast(message);
           }}
         />

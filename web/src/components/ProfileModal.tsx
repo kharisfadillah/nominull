@@ -86,7 +86,11 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({ me, onClose, onSaved
     setProfileError('');
     setSavingProfile(true);
     try {
-      onSaved(await api.updateProfile({ name: name.trim(), avatar }), 'PROFILE UPDATED');
+      const patch: { name?: string; avatar?: string | null } = {};
+      if (name.trim() !== me.name) patch.name = name.trim();
+      if (avatar !== me.avatar) patch.avatar = avatar;
+      onSaved(await api.updateProfile(patch), 'PROFILE UPDATED');
+      if (!current && !next && !confirm) onClose();
     } catch (err) {
       setProfileError(errorText(err));
     } finally {
@@ -108,6 +112,7 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({ me, onClose, onSaved
       setNext('');
       setConfirm('');
       onSaved({ name: me.name, avatar: me.avatar }, 'PASSWORD CHANGED');
+      if (!dirty) onClose();
     } catch (err) {
       setPasswordError(errorText(err));
     } finally {
