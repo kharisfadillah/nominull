@@ -24,7 +24,8 @@ import { RecurringView } from './components/RecurringView';
 import { PlannedView } from './components/PlannedView';
 import { FamilyVaultsView } from './components/FamilyVaultsView';
 import { TransactionModal } from './components/TransactionModal';
-import { Avatar, ProfileModal } from './components/ProfileModal';
+import { AccountMenu } from './components/AccountMenu';
+import { ProfileModal } from './components/ProfileModal';
 import { WalletsView } from './components/WalletsView';
 import { CategoriesView } from './components/CategoriesView';
 import { BudgetsView, BudgetWidget } from './components/BudgetsView';
@@ -524,23 +525,7 @@ const Workspace: React.FC<WorkspaceProps> = ({ initial, theme, setTheme, onSigne
             >
               <Plus size={14} /> NEW ENTRY <span className="opacity-65 mobile:hidden">[N]</span>
             </button>
-            <button
-              type="button"
-              className="btn btn-ghost"
-              onClick={() => setSignOutOpen(true)}
-              title={`Sign out ${me.email}`}
-            >
-              <LogOut size={13} /> <span className="btn-label">SIGN OUT</span>
-            </button>
-            <button
-              type="button"
-              className="btn btn-ghost pl-1.5"
-              onClick={() => setProfileOpen(true)}
-              title={`Profile — ${me.email}`}
-            >
-              <Avatar name={me.name} src={me.avatar} size={22} />
-              <span className="btn-label max-w-[140px] truncate">{me.name.toUpperCase()}</span>
-            </button>
+            <AccountMenu me={me} onProfile={() => setProfileOpen(true)} onSignOut={() => setSignOutOpen(true)} />
           </div>
         </header>
 
