@@ -40,7 +40,9 @@ export class AuthService {
     private readonly jwt: JwtService,
   ) {}
 
-  private async sign(userId: string) {
+  // Login passes the version it checked the password against, so a session can never
+  // outlive a password change that lands while it is being issued.
+  private async sign(userId: string, sessionVersion?: number) {
     const member = await this.prisma.member.findUniqueOrThrow({
       where: { userId },
       include: { user: { select: { sessionVersion: true } } },
@@ -49,7 +51,7 @@ export class AuthService {
       sub: userId,
       hid: member.householdId,
       mid: member.id,
-      sv: member.user!.sessionVersion,
+      sv: sessionVersion ?? member.user!.sessionVersion,
     });
   }
 
@@ -115,7 +117,7 @@ export class AuthService {
     // Hash even when the user is unknown so timing does not reveal which emails exist.
     const ok = await bcrypt.compare(dto.password, user?.passwordHash ?? DUMMY_HASH);
     if (!user || !ok) throw new UnauthorizedException('WRONG EMAIL OR PASSWORD');
-    return this.sign(user.id);
+    return this.sign(user.id, user.sessionVersion);
   }
 
   async updateProfile(userId: string, dto: UpdateProfileDto) {
