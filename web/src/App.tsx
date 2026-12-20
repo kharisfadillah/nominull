@@ -519,12 +519,10 @@ const Workspace: React.FC<WorkspaceProps> = ({ initial, theme, setTheme, onSigne
             </button>
             <button
               type="button"
-              className="btn btn-ghost pl-1.5"
-              onClick={() => setProfileOpen(true)}
-              title={`Profile — ${me.email}`}
+              className="btn btn-primary mobile:hidden"
+              onClick={() => setTxModalOpen(true)}
             >
-              <Avatar name={me.name} src={me.avatar} size={22} />
-              <span className="btn-label max-w-[140px] truncate">{me.name.toUpperCase()}</span>
+              <Plus size={14} /> NEW ENTRY <span className="opacity-65 mobile:hidden">[N]</span>
             </button>
             <button
               type="button"
@@ -536,10 +534,12 @@ const Workspace: React.FC<WorkspaceProps> = ({ initial, theme, setTheme, onSigne
             </button>
             <button
               type="button"
-              className="btn btn-primary mobile:hidden"
-              onClick={() => setTxModalOpen(true)}
+              className="btn btn-ghost pl-1.5"
+              onClick={() => setProfileOpen(true)}
+              title={`Profile — ${me.email}`}
             >
-              <Plus size={14} /> NEW ENTRY <span className="opacity-65 mobile:hidden">[N]</span>
+              <Avatar name={me.name} src={me.avatar} size={22} />
+              <span className="btn-label max-w-[140px] truncate">{me.name.toUpperCase()}</span>
             </button>
           </div>
         </header>
