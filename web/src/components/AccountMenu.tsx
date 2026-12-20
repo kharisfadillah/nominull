@@ -22,7 +22,7 @@ export function AccountMenu({ me, onProfile, onSignOut }: AccountMenuProps) {
   }, [open, popRef]);
 
   const run = (action: () => void) => {
-    close(false);
+    close();
     action();
   };
 
@@ -38,7 +38,8 @@ export function AccountMenu({ me, onProfile, onSignOut }: AccountMenuProps) {
       e.stopPropagation();
       close();
     } else if (e.key === 'Tab') {
-      close(false);
+      // Not prevented: focus returns to the button first, so Tab continues from there.
+      close();
     }
   };
 
