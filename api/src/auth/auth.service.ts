@@ -125,7 +125,8 @@ export class AuthService {
     if (!(await bcrypt.compare(dto.currentPassword, user.passwordHash))) {
       throw new BadRequestException('CURRENT PASSWORD IS WRONG');
     }
-    if (dto.newPassword === dto.currentPassword) {
+    // bcrypt only reads the first 72 bytes, so compare against the hash, not the string.
+    if (await bcrypt.compare(dto.newPassword, user.passwordHash)) {
       throw new BadRequestException('NEW PASSWORD MUST BE DIFFERENT');
     }
     await this.prisma.user.update({
