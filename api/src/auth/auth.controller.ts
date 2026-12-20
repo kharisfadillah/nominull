@@ -1,8 +1,8 @@
-import { Body, Controller, HttpCode, Post, Res } from '@nestjs/common';
+import { Body, Controller, HttpCode, Patch, Post, Res } from '@nestjs/common';
 import { Throttle } from '@nestjs/throttler';
 import { Response } from 'express';
-import { LoginDto, RegisterDto } from './auth.dto';
-import { Public, SESSION_COOKIE } from './auth.guard';
+import { ChangePasswordDto, LoginDto, RegisterDto, UpdateProfileDto } from './auth.dto';
+import { Auth, AuthCtx, Public, SESSION_COOKIE } from './auth.guard';
 import { AuthService } from './auth.service';
 
 const THIRTY_DAYS = 30 * 24 * 60 * 60 * 1000;
@@ -43,6 +43,19 @@ export class AuthController {
   @Post('logout')
   logout(@Res({ passthrough: true }) res: Response) {
     res.clearCookie(SESSION_COOKIE, { path: '/' });
+    return { ok: true };
+  }
+
+  @Patch('profile')
+  updateProfile(@Auth() a: AuthCtx, @Body() dto: UpdateProfileDto) {
+    return this.auth.updateProfile(a.userId, dto);
+  }
+
+  @Throttle({ default: { ttl: 60_000, limit: 10 } })
+  @HttpCode(200)
+  @Post('password')
+  async changePassword(@Auth() a: AuthCtx, @Body() dto: ChangePasswordDto) {
+    await this.auth.changePassword(a.userId, dto);
     return { ok: true };
   }
 }

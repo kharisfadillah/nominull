@@ -66,6 +66,23 @@ describe('NomiNull API', () => {
     await http.post('/api/auth/login').send({ email: 'kharis@example.com', password: 'correct-horse' }).expect(200);
   });
 
+  it('updates the profile and changes the password', async () => {
+    const pixel = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==';
+    await http.patch('/api/auth/profile').send({ name: 'X' }).expect(401);
+    await http.patch('/api/auth/profile').set('Cookie', cookie).send({ avatar: 'javascript:alert(1)' }).expect(400);
+    const saved = await http.patch('/api/auth/profile').set('Cookie', cookie).send({ name: ' Kharis F ', avatar: pixel }).expect(200);
+    expect(saved.body).toEqual({ name: 'Kharis F', avatar: pixel });
+    expect((await as(cookie).get('/api/state')).body.me).toMatchObject({ name: 'Kharis F', avatar: pixel });
+    await http.patch('/api/auth/profile').set('Cookie', cookie).send({ avatar: null }).expect(200);
+    expect((await as(cookie).get('/api/state')).body.me.avatar).toBeNull();
+
+    await as(cookie).post('/api/auth/password', { currentPassword: 'nope', newPassword: 'battery-staple' }).expect(400);
+    await as(cookie).post('/api/auth/password', { currentPassword: 'correct-horse', newPassword: 'short' }).expect(400);
+    await as(cookie).post('/api/auth/password', { currentPassword: 'correct-horse', newPassword: 'battery-staple' }).expect(200);
+    await http.post('/api/auth/login').send({ email: 'kharis@example.com', password: 'correct-horse' }).expect(401);
+    await http.post('/api/auth/login').send({ email: 'kharis@example.com', password: 'battery-staple' }).expect(200);
+  });
+
   it('validates input', async () => {
     const tx = { date: '2026-12-16', title: 'X', category: 'DINING', type: 'EXPENSE', member: 'KHARIS', account: 'CASH ON HAND' };
     await as(cookie).post('/api/transactions', { ...tx, amount: 10.5 }).expect(400);

@@ -58,6 +58,8 @@ model User {
   email        String   @unique
   passwordHash String
   name         String
+  // Small data URL, resized in the browser before upload.
+  avatar       String?
   createdAt    DateTime @default(now())
   member       Member?
 }

@@ -9,7 +9,7 @@ import { JwtService } from '@nestjs/jwt';
 import * as bcrypt from 'bcryptjs';
 import { randomBytes } from 'crypto';
 import { PrismaService } from '../prisma.service';
-import { LoginDto, RegisterDto } from './auth.dto';
+import { ChangePasswordDto, LoginDto, RegisterDto, UpdateProfileDto } from './auth.dto';
 
 export const DEFAULT_CATEGORIES: { name: string; type: 'INCOME' | 'EXPENSE'; color: string }[] = [
   ...['SALARY', 'FREELANCE', 'DIVIDEND', 'BONUS', 'RENTAL', 'REIMBURSEMENT'].map((name, i) => ({
@@ -108,5 +108,29 @@ export class AuthService {
     const ok = await bcrypt.compare(dto.password, user?.passwordHash ?? DUMMY_HASH);
     if (!user || !ok) throw new UnauthorizedException('WRONG EMAIL OR PASSWORD');
     return this.sign(user.id);
+  }
+
+  async updateProfile(userId: string, dto: UpdateProfileDto) {
+    const name = dto.name?.trim();
+    if (dto.name !== undefined && !name) throw new BadRequestException('NAME IS REQUIRED');
+    const user = await this.prisma.user.update({
+      where: { id: userId },
+      data: { name, avatar: dto.avatar },
+    });
+    return { name: user.name, avatar: user.avatar };
+  }
+
+  async changePassword(userId: string, dto: ChangePasswordDto) {
+    const user = await this.prisma.user.findUniqueOrThrow({ where: { id: userId } });
+    if (!(await bcrypt.compare(dto.currentPassword, user.passwordHash))) {
+      throw new BadRequestException('CURRENT PASSWORD IS WRONG');
+    }
+    if (dto.newPassword === dto.currentPassword) {
+      throw new BadRequestException('NEW PASSWORD MUST BE DIFFERENT');
+    }
+    await this.prisma.user.update({
+      where: { id: userId },
+      data: { passwordHash: await bcrypt.hash(dto.newPassword, 12) },
+    });
   }
 }

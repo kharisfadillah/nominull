@@ -3,7 +3,7 @@ import { Member } from './types';
 
 export interface Session {
   household: { name: string; inviteCode: string };
-  me: { name: string; email: string; member: string };
+  me: { name: string; email: string; member: string; avatar: string | null };
   members: Member[];
   aiEnabled: boolean;
 }
