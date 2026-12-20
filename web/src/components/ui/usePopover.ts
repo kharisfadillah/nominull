@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type { CSSProperties } from 'react';
 
-export function usePopover(minWidth: number, estHeight: number) {
+export function usePopover(minWidth: number, estHeight: number, align: 'start' | 'end' = 'start') {
   const [open, setOpen] = useState(false);
   const [style, setStyle] = useState<CSSProperties>({});
   const triggerRef = useRef<HTMLButtonElement>(null);
@@ -15,7 +15,7 @@ export function usePopover(minWidth: number, estHeight: number) {
     const vh = window.innerHeight;
     const width = Math.min(Math.max(r.width, minWidth), vw - 16);
     const height = popRef.current?.offsetHeight ?? estHeight;
-    const left = Math.max(8, Math.min(r.left, vw - width - 8));
+    const left = Math.max(8, Math.min(align === 'end' ? r.right - width : r.left, vw - width - 8));
     const below = vh - r.bottom - 12;
     const above = r.top - 12;
     const up = below < height && above > below;
@@ -25,7 +25,7 @@ export function usePopover(minWidth: number, estHeight: number) {
       maxHeight: Math.max(160, up ? above : below),
       ...(up ? { bottom: vh - r.top + 4 } : { top: r.bottom + 4 }),
     });
-  }, [minWidth, estHeight]);
+  }, [minWidth, estHeight, align]);
 
   useLayoutEffect(() => {
     if (open) place();
