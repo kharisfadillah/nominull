@@ -66,16 +66,16 @@ export const BudgetsView: React.FC<BudgetsViewProps> = ({
   };
 
   const renderLine = (l: BudgetLine) => (
-    <div key={l.id} className="budget-row">
-      <div className="budget-row-head">
+    <div key={l.id} className="flex flex-col gap-2 p-3 bg-surface-2 border border-border min-w-0">
+      <div className="flex justify-between items-center gap-2 flex-wrap">
         <div style={{ display: 'flex', alignItems: 'center', gap: 8, minWidth: 0 }}>
-          <span className="font-mono" style={{ fontWeight: 600, fontSize: 12 }}>
+          <span className="font-mono tabular-nums" style={{ fontWeight: 600, fontSize: 12 }}>
             {l.category}
           </span>
           <span className={`chip chip-${l.status}`}>{STATUS_LABEL[l.status]}</span>
         </div>
         <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-          <span className={`font-mono t-${l.status}`} style={{ fontWeight: 700, fontSize: 13 }}>
+          <span className={`font-mono tabular-nums t-${l.status}`} style={{ fontWeight: 700, fontSize: 13 }}>
             {l.percent}%
           </span>
           <button
@@ -99,7 +99,7 @@ export const BudgetsView: React.FC<BudgetsViewProps> = ({
         </div>
       </div>
       <SegmentedBar percent={l.percent} accent={l.status} segments={30} />
-      <div className="budget-row-foot font-mono">
+      <div className="font-mono tabular-nums flex justify-between flex-wrap gap-y-1 gap-x-3 text-[10px] text-ink-3">
         <span>
           {l.type === 'EXPENSE' ? 'SPENT' : 'RECEIVED'} {formatMoney(l.actual, currency)} /{' '}
           {formatMoney(l.limit, currency)}
@@ -119,12 +119,12 @@ export const BudgetsView: React.FC<BudgetsViewProps> = ({
 
   return (
     <>
-      <div className="month-bar">
+      <div className="flex justify-between items-center gap-2.5 mb-4 mobile:flex-col mobile:items-start">
         <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
           <button type="button" className="btn btn-ghost btn-sm" onClick={() => setMonth(prevMonth)}>
             <ChevronLeft size={13} />
           </button>
-          <span className="font-display month-bar-label">{monthLabel(month)}</span>
+          <span className="font-display uppercase text-[22px] font-extrabold tracking-[0.04em] min-w-[96px] text-center">{monthLabel(month)}</span>
           <button type="button" className="btn btn-ghost btn-sm" onClick={() => setMonth(shiftMonth(month, 1))}>
             <ChevronRight size={13} />
           </button>
@@ -174,7 +174,7 @@ export const BudgetsView: React.FC<BudgetsViewProps> = ({
           <div className="kpi-label">
             <span>INCOME VS TARGET</span>
           </div>
-          <div className="kpi-value t-volt">{formatMoney(totalEarned, currency)}</div>
+          <div className="kpi-value text-volt">{formatMoney(totalEarned, currency)}</div>
           <div className="kpi-foot">
             <span>TARGET {formatMoney(totalTarget, currency)}</span>
           </div>
@@ -184,9 +184,9 @@ export const BudgetsView: React.FC<BudgetsViewProps> = ({
             <span>ALERTS</span>
           </div>
           <div className="kpi-value">
-            <span className="t-vermilion">{overCount}</span>
-            <span className="t-dim"> / </span>
-            <span className="t-amber">{nearCount}</span>
+            <span className="text-vermilion">{overCount}</span>
+            <span className="text-ink-3"> / </span>
+            <span className="text-amber">{nearCount}</span>
           </div>
           <div className="kpi-foot">
             <span>OVER LIMIT / NEAR LIMIT</span>
@@ -198,7 +198,7 @@ export const BudgetsView: React.FC<BudgetsViewProps> = ({
         <section className="panel corner-ticks">
           <div className="panel-header">
             <div className="panel-title">SPENDING BUDGETS</div>
-            <div className="budget-legend font-mono">
+            <div className="font-mono tabular-nums flex gap-3 text-[10px] text-ink-2 [&_i]:inline-block [&_i]:w-2 [&_i]:h-2 [&_i]:mr-1.25">
               <span><i className="swatch-volt" /> &lt; 75%</span>
               <span><i className="swatch-amber" /> 75–99%</span>
               <span><i className="swatch-vermilion" /> ≥ 100%</span>
@@ -206,7 +206,7 @@ export const BudgetsView: React.FC<BudgetsViewProps> = ({
           </div>
           <div className="panel-body" style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
             {expenseLines.length === 0 && (
-              <div className="font-mono t-dim" style={{ fontSize: 11 }}>
+              <div className="font-mono tabular-nums text-ink-3" style={{ fontSize: 11 }}>
                 NO SPENDING BUDGETS FOR {monthLabel(month)}. SET ONE OR COPY FROM THE PREVIOUS MONTH.
               </div>
             )}
@@ -223,7 +223,7 @@ export const BudgetsView: React.FC<BudgetsViewProps> = ({
           </div>
           <div className="panel-body" style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
             {incomeLines.length === 0 && (
-              <div className="font-mono t-dim" style={{ fontSize: 11 }}>
+              <div className="font-mono tabular-nums text-ink-3" style={{ fontSize: 11 }}>
                 NO INCOME TARGETS FOR {monthLabel(month)}.
               </div>
             )}
@@ -238,10 +238,10 @@ export const BudgetsView: React.FC<BudgetsViewProps> = ({
             <div>
               <div className="drawer-head">
                 <div>
-                  <div className="font-mono" style={{ fontSize: 10, color: 'var(--volt)', letterSpacing: '0.14em' }}>
+                  <div className="font-mono tabular-nums" style={{ fontSize: 10, color: 'var(--volt)', letterSpacing: '0.14em' }}>
                     BUDGETS // {monthLabel(month)}
                   </div>
-                  <div className="font-display" style={{ fontSize: 24, fontWeight: 800, marginTop: 2 }}>
+                  <div className="font-display uppercase tracking-[0.03em]" style={{ fontSize: 24, fontWeight: 800, marginTop: 2 }}>
                     {type === 'EXPENSE' ? 'SET SPENDING CAP' : 'SET INCOME TARGET'}
                   </div>
                 </div>
@@ -296,7 +296,7 @@ export const BudgetsView: React.FC<BudgetsViewProps> = ({
                     autoFocus
                   />
                 </div>
-                <div className="notice font-mono">
+                <div className="notice font-mono tabular-nums">
                   SAVING A CATEGORY THAT ALREADY HAS A BUDGET THIS MONTH REPLACES ITS LIMIT.
                 </div>
               </form>
@@ -345,17 +345,17 @@ export const BudgetWidget: React.FC<BudgetWidgetProps> = ({
       <div className="panel-body">
         <div className="grid-equal-2">
           {top.map((l) => (
-            <div key={l.id} className="budget-row">
-              <div className="budget-row-head">
-                <span className="font-mono" style={{ fontWeight: 600, fontSize: 12 }}>
+            <div key={l.id} className="flex flex-col gap-2 p-3 bg-surface-2 border border-border min-w-0">
+              <div className="flex justify-between items-center gap-2 flex-wrap">
+                <span className="font-mono tabular-nums" style={{ fontWeight: 600, fontSize: 12 }}>
                   {l.category}
                 </span>
-                <span className={`font-mono t-${l.status}`} style={{ fontWeight: 700, fontSize: 13 }}>
+                <span className={`font-mono tabular-nums t-${l.status}`} style={{ fontWeight: 700, fontSize: 13 }}>
                   {l.percent}%
                 </span>
               </div>
               <SegmentedBar percent={l.percent} accent={l.status} segments={24} />
-              <div className="budget-row-foot font-mono">
+              <div className="font-mono tabular-nums flex justify-between flex-wrap gap-y-1 gap-x-3 text-[10px] text-ink-3">
                 <span>
                   {formatMoney(l.actual, currency, true)} / {formatMoney(l.limit, currency, true)}
                 </span>

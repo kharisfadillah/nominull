@@ -98,29 +98,29 @@ export const Sidebar: React.FC<SidebarProps> = ({
   };
   return (
     <>
-      <aside className="sidebar">
+      <aside className="sticky top-0 h-screen bg-sidebar-bg backdrop-blur-[8px] border-r border-r-border flex flex-col justify-between py-5 px-4 z-20 overflow-y-auto mobile:hidden print:hidden!">
         <div>
-          <div className="brand-block">
-            <div className="brand-top">
+          <div className="border border-border bg-surface pt-3.5 px-3.5 pb-3 relative before:content-[''] before:absolute before:w-1.5 before:h-1.5 before:border-volt before:border-solid after:content-[''] after:absolute after:w-1.5 after:h-1.5 after:border-volt after:border-solid before:-top-px before:-left-px before:[border-width:2px_0_0_2px] after:-bottom-px after:-right-px after:[border-width:0_2px_2px_0]">
+            <div className="flex items-center justify-between">
               <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
                 <BrandMark size={30} />
-                <span className="brand-title" style={{ textTransform: 'none', letterSpacing: '0.02em' }}>
-                  Nomi<span className="t-volt">Null</span>
+                <span className="font-display text-[28px] font-extrabold leading-none tracking-[0.08em] text-ink" style={{ textTransform: 'none', letterSpacing: '0.02em' }}>
+                  Nomi<span className="text-volt">Null</span>
                 </span>
               </div>
-              <span className="brand-dot" />
+              <span className="w-2 h-2 bg-volt inline-block" />
             </div>
           </div>
 
-          <nav className="nav-list">
+          <nav className="flex flex-col gap-2 mt-3">
             {NAV_GROUPS.map((group) => (
-              <div key={group.label} className="nav-group">
-                <div className="nav-group-label">{group.label}</div>
+              <div key={group.label} className="flex flex-col gap-0.5">
+                <div className="font-mono text-[9px] tracking-[0.16em] text-ink-3 pt-0 px-2.5 pb-0.75 flex items-center gap-2 after:content-[''] after:flex-1 after:h-px after:bg-border mobile:[.more-group_&]:pt-0 mobile:[.more-group_&]:px-0 mobile:[.more-group_&]:pb-1.5">{group.label}</div>
                 {group.items.map((item) => (
                   <button
                     key={item.id}
                     type="button"
-                    className={`nav-item ${activeTab === item.id ? 'active' : ''}`}
+                    className={`flex items-center gap-2.5 bg-transparent border border-transparent text-ink-2 font-sans text-[13px] font-medium cursor-pointer text-left [transition:all_0.15s_ease] py-1.25 px-2.5 hover:bg-surface hover:border-border hover:text-ink [&.active]:bg-volt [&.active]:text-volt-ink [&.active]:border-volt [&.active]:font-bold nav-item ${activeTab === item.id ? 'active' : ''}`}
                     onClick={() => onSelectTab(item.id)}
                   >
                     {item.icon}
@@ -132,19 +132,19 @@ export const Sidebar: React.FC<SidebarProps> = ({
           </nav>
         </div>
 
-        <div className="sidebar-footer">
+        <div className="border-t border-t-border pt-3.5 flex flex-col gap-2.5 mt-3">
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-            <span className="font-mono" style={{ fontSize: 10, color: 'var(--ink-3)', letterSpacing: '0.1em' }}>
+            <span className="font-mono tabular-nums" style={{ fontSize: 10, color: 'var(--ink-3)', letterSpacing: '0.1em' }}>
               THEME
             </span>
-            <span className="font-mono" style={{ fontSize: 10, color: 'var(--ink-3)' }}>
+            <span className="font-mono tabular-nums" style={{ fontSize: 10, color: 'var(--ink-3)' }}>
               {monthLabel(CURRENT_MONTH)}
             </span>
           </div>
-          <div className="currency-switch">
+          <div className="grid grid-cols-[1fr_1fr] border border-border bg-surface">
             <button
               type="button"
-              className={`currency-btn ${theme === 'DARK' ? 'active' : ''}`}
+              className={`py-1.75 px-0 font-mono text-[11px] font-semibold bg-transparent border-0 text-ink-2 cursor-pointer [transition:background_0.15s,color_0.15s] [&.active]:bg-surface-3 [&.active]:text-volt ${theme === 'DARK' ? 'active' : ''}`}
               style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: 5 }}
               onClick={() => onSelectTheme('DARK')}
             >
@@ -152,7 +152,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
             </button>
             <button
               type="button"
-              className={`currency-btn ${theme === 'LIGHT' ? 'active' : ''}`}
+              className={`py-1.75 px-0 font-mono text-[11px] font-semibold bg-transparent border-0 text-ink-2 cursor-pointer [transition:background_0.15s,color_0.15s] [&.active]:bg-surface-3 [&.active]:text-volt ${theme === 'LIGHT' ? 'active' : ''}`}
               style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: 5 }}
               onClick={() => onSelectTheme('LIGHT')}
             >
@@ -160,7 +160,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
             </button>
           </div>
           <div
-            className="font-mono"
+            className="font-mono tabular-nums"
             style={{
               fontSize: 10,
               color: 'var(--ink-3)',
@@ -169,30 +169,30 @@ export const Sidebar: React.FC<SidebarProps> = ({
             }}
           >
             <span>{members.filter((m) => !m.joint).map((m) => m.name).join(' + ')}</span>
-            <span className="t-volt">LIVE</span>
+            <span className="text-volt">LIVE</span>
           </div>
         </div>
       </aside>
 
       {/* Mobile: 5 fixed slots, the rest lives in the More sheet */}
       {moreOpen && (
-        <div className="more-backdrop" onClick={() => setMoreOpen(false)}>
-          <div className="more-sheet" role="dialog" aria-label="All modules" onClick={(e) => e.stopPropagation()}>
-            <div className="more-sheet-head">
-              <span className="font-display">ALL MODULES</span>
+        <div className="hidden mobile:block mobile:fixed mobile:inset-0 mobile:z-39 mobile:bg-backdrop" onClick={() => setMoreOpen(false)}>
+          <div className="mobile:absolute mobile:left-0 mobile:right-0 mobile:bottom-13 mobile:max-h-[calc(100vh_-_120px)] mobile:overflow-y-auto mobile:pt-3.5 mobile:px-3.5 mobile:pb-4.5 mobile:bg-surface mobile:border-t-2 mobile:border-t-volt mobile:flex mobile:flex-col mobile:gap-3.5" role="dialog" aria-label="All modules" onClick={(e) => e.stopPropagation()}>
+            <div className="mobile:flex mobile:justify-between mobile:items-center mobile:text-[20px] mobile:font-extrabold mobile:tracking-[0.04em]">
+              <span className="font-display uppercase tracking-[0.03em]">ALL MODULES</span>
               <button type="button" className="btn btn-ghost btn-sm" aria-label="Close" onClick={() => setMoreOpen(false)}>
                 <X size={13} />
               </button>
             </div>
             {NAV_GROUPS.map((group) => (
               <div key={group.label} className="more-group">
-                <div className="nav-group-label">{group.label}</div>
-                <div className="more-grid">
+                <div className="font-mono text-[9px] tracking-[0.16em] text-ink-3 pt-0 px-2.5 pb-0.75 flex items-center gap-2 after:content-[''] after:flex-1 after:h-px after:bg-border mobile:[.more-group_&]:pt-0 mobile:[.more-group_&]:px-0 mobile:[.more-group_&]:pb-1.5">{group.label}</div>
+                <div className="mobile:grid mobile:grid-cols-[1fr_1fr] mobile:gap-1.5">
                   {group.items.map((item) => (
                     <button
                       key={item.id}
                       type="button"
-                      className={`more-item ${activeTab === item.id ? 'active' : ''}`}
+                      className={`mobile:flex mobile:items-center mobile:gap-2 mobile:min-h-11 mobile:py-2 mobile:px-2.5 mobile:bg-surface-2 mobile:border mobile:border-border mobile:text-ink mobile:font-sans mobile:text-[12px] mobile:font-medium mobile:text-left mobile:cursor-pointer mobile:[&.active]:bg-volt mobile:[&.active]:border-volt mobile:[&.active]:text-volt-ink mobile:[&.active]:font-bold ${activeTab === item.id ? 'active' : ''}`}
                       onClick={() => go(item.id)}
                     >
                       {item.icon}
@@ -206,7 +206,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
         </div>
       )}
 
-      <nav className="mobile-nav">
+      <nav className="hidden mobile:grid mobile:grid-cols-5 mobile:fixed mobile:bottom-0 mobile:left-0 mobile:right-0 mobile:bg-surface mobile:border-t mobile:border-t-border mobile:z-40 mobile:[&_button]:py-2.5 mobile:[&_button]:px-1 mobile:[&_button]:bg-transparent mobile:[&_button]:border-0 mobile:[&_button]:text-ink-2 mobile:[&_button]:font-mono mobile:[&_button]:text-[9px] mobile:[&_button]:flex mobile:[&_button]:flex-col mobile:[&_button]:items-center mobile:[&_button]:gap-1 mobile:[&_button]:cursor-pointer mobile:[&_button.active]:text-volt mobile:[&_button.active]:bg-surface-2 print:hidden! mobile:[&_button_span]:max-w-full mobile:[&_button_span]:overflow-hidden mobile:[&_button_span]:text-ellipsis mobile:[&_button_span]:whitespace-nowrap mobile:[&_.mobile-nav-add]:py-1.5 mobile:[&_.mobile-nav-add]:px-1 mobile:[&_.mobile-nav-add]:justify-center">
         {mobileBtn('OVERVIEW')}
         {mobileBtn('LEDGER')}
         <button
@@ -218,7 +218,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
             onNewEntry();
           }}
         >
-          <span className="mobile-nav-add-box">
+          <span className="mobile:grid mobile:place-items-center mobile:w-11 mobile:h-9 mobile:bg-volt mobile:text-volt-ink">
             <Plus size={18} />
           </span>
         </button>

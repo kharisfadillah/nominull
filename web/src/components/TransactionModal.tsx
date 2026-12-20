@@ -86,10 +86,10 @@ export const TransactionModal: React.FC<TransactionModalProps> = ({
         <div>
           <div className="drawer-head">
             <div>
-              <div className="font-mono" style={{ fontSize: 10, color: 'var(--volt)', letterSpacing: '0.14em' }}>
+              <div className="font-mono tabular-nums" style={{ fontSize: 10, color: 'var(--volt)', letterSpacing: '0.14em' }}>
                 LEDGER // NEW ENTRY
               </div>
-              <div className="font-display" style={{ fontSize: 24, fontWeight: 800, marginTop: 2 }}>
+              <div className="font-display uppercase tracking-[0.03em]" style={{ fontSize: 24, fontWeight: 800, marginTop: 2 }}>
                 RECORD TRANSACTION
               </div>
             </div>
@@ -112,7 +112,7 @@ export const TransactionModal: React.FC<TransactionModalProps> = ({
                   }}
                   onClick={() => handleTypeChange('EXPENSE')}
                 >
-                  <ArrowUpRight size={14} /> OUTFLOW <span className="flow-sub">(EXPENSE)</span>
+                  <ArrowUpRight size={14} /> OUTFLOW <span className="xs:hidden">(EXPENSE)</span>
                 </button>
                 <button
                   type="button"
@@ -120,7 +120,7 @@ export const TransactionModal: React.FC<TransactionModalProps> = ({
                   style={{ justifyContent: 'center' }}
                   onClick={() => handleTypeChange('INCOME')}
                 >
-                  <ArrowDownLeft size={14} /> INFLOW <span className="flow-sub">(INCOME)</span>
+                  <ArrowDownLeft size={14} /> INFLOW <span className="xs:hidden">(INCOME)</span>
                 </button>
               </div>
             </div>
@@ -210,7 +210,7 @@ export const TransactionModal: React.FC<TransactionModalProps> = ({
 
             {wallet && (
               <div
-                className={`notice font-mono ${hardBlocked ? 'notice-vermilion' : goesNegative ? 'notice-amber' : ''}`}
+                className={`font-mono tabular-nums notice ${hardBlocked ? 'notice-vermilion' : goesNegative ? 'notice-amber' : ''}`}
               >
                 {hardBlocked
                   ? `BLOCKED: ${wallet.name} ONLY HOLDS ${formatMoney(wallet.balance, currency)}. THIS WALLET DOES NOT ALLOW A NEGATIVE BALANCE.`

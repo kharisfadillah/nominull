@@ -127,31 +127,31 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
               LIQUID {formatMoney(liquidBalance, currency, true)} − BILLS{' '}
               {formatMoney(upcomingRecurringOut + nearTermPlanned, currency, true)}
             </span>
-            <ShieldCheck size={14} className="t-volt" />
+            <ShieldCheck size={14} className="text-volt" />
           </div>
         </div>
 
         <div className="kpi-card">
           <div className="kpi-label">
             <span>{MONTH_TAG} INFLOWS</span>
-            <ArrowDownLeft size={14} className="t-volt" />
+            <ArrowDownLeft size={14} className="text-volt" />
           </div>
-          <div className="kpi-value t-volt">+{formatMoney(totalInflow, currency)}</div>
+          <div className="kpi-value text-volt">+{formatMoney(totalInflow, currency)}</div>
           <div className="kpi-foot">
             <span>{transactions.filter((t) => t.type === 'INCOME').length} ENTRIES RECORDED</span>
-            <span className="t-muted">100%</span>
+            <span className="text-ink-2">100%</span>
           </div>
         </div>
 
         <div className="kpi-card">
           <div className="kpi-label">
             <span>{MONTH_TAG} OUTFLOWS</span>
-            <ArrowUpRight size={14} className="t-vermilion" />
+            <ArrowUpRight size={14} className="text-vermilion" />
           </div>
-          <div className="kpi-value t-vermilion">-{formatMoney(totalOutflow, currency)}</div>
+          <div className="kpi-value text-vermilion">-{formatMoney(totalOutflow, currency)}</div>
           <div className="kpi-foot">
             <span>{transactions.filter((t) => t.type === 'EXPENSE').length} ENTRIES RECORDED</span>
-            <span className="t-vermilion">
+            <span className="text-vermilion">
               {totalInflow > 0 ? Math.round((totalOutflow / totalInflow) * 100) : 0}% OF INFLOW
             </span>
           </div>
@@ -160,12 +160,12 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
         <div className="kpi-card">
           <div className="kpi-label">
             <span>NET SURPLUS / VAULTS</span>
-            <TrendingUp size={14} className="t-cyan" />
+            <TrendingUp size={14} className="text-cyan" />
           </div>
           <div className="kpi-value">{formatMoney(netSurplus, currency)}</div>
           <div className="kpi-foot">
             <span>SAVINGS RATE: {savingsRate}%</span>
-            <span className="t-cyan">VAULTS {formatMoney(totalVaults, currency, true)}</span>
+            <span className="text-cyan">VAULTS {formatMoney(totalVaults, currency, true)}</span>
           </div>
         </div>
       </section>
@@ -179,15 +179,15 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
               <span>6-MONTH CASHFLOW PROJECTION</span>
             </div>
             <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-              <span className="font-mono" style={{ fontSize: 10, display: 'flex', alignItems: 'center', gap: 5 }}>
+              <span className="font-mono tabular-nums" style={{ fontSize: 10, display: 'flex', alignItems: 'center', gap: 5 }}>
                 <span style={{ width: 8, height: 8, background: 'var(--volt)', display: 'inline-block' }} />
                 INFLOW
               </span>
-              <span className="font-mono" style={{ fontSize: 10, display: 'flex', alignItems: 'center', gap: 5 }}>
+              <span className="font-mono tabular-nums" style={{ fontSize: 10, display: 'flex', alignItems: 'center', gap: 5 }}>
                 <span style={{ width: 8, height: 8, background: 'var(--vermilion)', display: 'inline-block' }} />
                 RECURRING
               </span>
-              <span className="font-mono" style={{ fontSize: 10, display: 'flex', alignItems: 'center', gap: 5 }}>
+              <span className="font-mono tabular-nums" style={{ fontSize: 10, display: 'flex', alignItems: 'center', gap: 5 }}>
                 <span style={{ width: 8, height: 8, background: 'var(--amber)', display: 'inline-block' }} />
                 PLANNED
               </span>
@@ -210,17 +210,17 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
             >
               {hoveredMonth !== null ? (
                 <>
-                  <span className="font-mono" style={{ fontSize: 11, fontWeight: 700 }}>
+                  <span className="font-mono tabular-nums" style={{ fontSize: 11, fontWeight: 700 }}>
                     {forecastMonths[hoveredMonth].label} {forecastMonths[hoveredMonth].key.slice(0, 4)}
                   </span>
-                  <div className="font-mono" style={{ fontSize: 11, display: 'flex', gap: 16, flexWrap: 'wrap' }}>
-                    <span className="t-volt">
+                  <div className="font-mono tabular-nums" style={{ fontSize: 11, display: 'flex', gap: 16, flexWrap: 'wrap' }}>
+                    <span className="text-volt">
                       IN: {formatMoney(forecastMonths[hoveredMonth].inflow, currency, true)}
                     </span>
-                    <span className="t-vermilion">
+                    <span className="text-vermilion">
                       OUT: {formatMoney(forecastMonths[hoveredMonth].outflow, currency, true)}
                     </span>
-                    <span className="t-amber">
+                    <span className="text-amber">
                       PLANNED: {formatMoney(forecastMonths[hoveredMonth].planned, currency, true)}
                     </span>
                     <span style={{ color: 'var(--ink)' }}>
@@ -237,10 +237,10 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
                 </>
               ) : (
                 <>
-                  <span className="font-mono t-muted" style={{ fontSize: 11 }}>
+                  <span className="font-mono tabular-nums text-ink-2" style={{ fontSize: 11 }}>
                     HOVER ANY MONTH COLUMN TO INSPECT PROJECTED LIQUIDITY DELTA
                   </span>
-                  <span className="font-mono t-dim" style={{ fontSize: 10 }}>
+                  <span className="font-mono tabular-nums text-ink-3" style={{ fontSize: 10 }}>
                     INCLUDES RECURRING + PLANNED
                   </span>
                 </>
@@ -344,7 +344,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
               {forecastMonths.map((m, idx) => (
                 <div
                   key={m.key}
-                  className="font-mono"
+                  className="font-mono tabular-nums"
                   style={{
                     textAlign: 'center',
                     fontSize: 11,
@@ -368,7 +368,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
           <div className="panel-body" style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
             <div>
               <div
-                className="font-mono"
+                className="font-mono tabular-nums"
                 style={{
                   display: 'flex',
                   justifyContent: 'space-between',
@@ -376,8 +376,8 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
                   marginBottom: 8,
                 }}
               >
-                <span className="t-muted">DAY {dayOfMonth} / {DAYS_IN_MONTH} ({monthProgress}% MONTH ELAPSED)</span>
-                <span className="t-volt">{burnPercent}% OF CAP USED</span>
+                <span className="text-ink-2">DAY {dayOfMonth} / {DAYS_IN_MONTH} ({monthProgress}% MONTH ELAPSED)</span>
+                <span className="text-volt">{burnPercent}% OF CAP USED</span>
               </div>
               <SegmentedBar
                 percent={burnPercent}
@@ -385,7 +385,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
                 segments={28}
               />
               <div
-                className="font-mono t-dim"
+                className="font-mono tabular-nums text-ink-3"
                 style={{
                   display: 'flex',
                   justifyContent: 'space-between',
@@ -400,14 +400,14 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
 
             <div style={{ borderTop: '1px solid var(--border)', paddingTop: 14 }}>
               <div
-                className="font-mono t-dim"
+                className="font-mono tabular-nums text-ink-3"
                 style={{ fontSize: 10, letterSpacing: '0.12em', marginBottom: 12 }}
               >
                 TOP OUTFLOW CATEGORIES ({MONTH_TAG})
               </div>
               <div style={{ display: 'flex', flexDirection: 'column', gap: 11 }}>
                 {topCategories.length === 0 ? (
-                  <div className="font-mono t-dim" style={{ fontSize: 11 }}>
+                  <div className="font-mono tabular-nums text-ink-3" style={{ fontSize: 11 }}>
                     No expense records this month.
                   </div>
                 ) : (
@@ -416,7 +416,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
                     return (
                       <div key={cat}>
                         <div
-                          className="font-mono"
+                          className="font-mono tabular-nums"
                           style={{
                             display: 'flex',
                             justifyContent: 'space-between',
@@ -427,7 +427,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
                           <span>{cat}</span>
                           <span>
                             {formatMoney(amt, currency)}{' '}
-                            <span className="t-dim">({pct}%)</span>
+                            <span className="text-ink-3">({pct}%)</span>
                           </span>
                         </div>
                         <div style={{ height: 4, background: 'var(--surface-3)', width: '100%' }}>
@@ -465,7 +465,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
             </div>
           </div>
           <div style={{ overflowX: 'auto' }}>
-            <table className="data-table recent-table">
+            <table className="data-table mobile:[&_th:nth-child(3)]:hidden mobile:[&_td:nth-child(3)]:hidden">
               <thead>
                 <tr>
                   <th>DATE</th>
@@ -476,12 +476,12 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
               <tbody>
                 {transactions.slice(0, 6).map((tx) => (
                   <tr key={tx.id}>
-                    <td className="font-mono t-muted" style={{ fontSize: 11, whiteSpace: 'nowrap' }}>
+                    <td className="font-mono tabular-nums text-ink-2" style={{ fontSize: 11, whiteSpace: 'nowrap' }}>
                       {formatShortDate(tx.date)}
                     </td>
                     <td>
                       <div style={{ fontWeight: 500 }}>{tx.title}</div>
-                      <div className="font-mono t-dim" style={{ fontSize: 10 }}>
+                      <div className="font-mono tabular-nums text-ink-3" style={{ fontSize: 10 }}>
                         {tx.category} // {tx.member}
                       </div>
                     </td>
@@ -526,18 +526,18 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
                 >
                   <div>
                     <div style={{ fontWeight: 500, fontSize: 13 }}>{r.title}</div>
-                    <div className="font-mono t-dim" style={{ fontSize: 10, marginTop: 2 }}>
+                    <div className="font-mono tabular-nums text-ink-3" style={{ fontSize: 10, marginTop: 2 }}>
                       RECURRING // DAY {r.dayOfMonth} • {r.autoDebit ? 'AUTO-DEBIT' : 'MANUAL'}
                     </div>
                   </div>
-                  <div className="font-mono t-vermilion" style={{ fontWeight: 600, whiteSpace: 'nowrap', marginLeft: 12 }}>
+                  <div className="font-mono tabular-nums text-vermilion" style={{ fontWeight: 600, whiteSpace: 'nowrap', marginLeft: 12 }}>
                     -{formatMoney(r.amount, currency)}
                   </div>
                 </div>
               ))}
 
             <div
-              className="font-mono t-dim"
+              className="font-mono tabular-nums text-ink-3"
               style={{ fontSize: 10, letterSpacing: '0.12em', marginTop: 4 }}
             >
               NEXT PLANNED EXPENSES
@@ -559,13 +559,13 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
                   >
                     <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 6 }}>
                       <span style={{ fontWeight: 500, fontSize: 13 }}>{p.title}</span>
-                      <span className="font-mono t-amber" style={{ fontSize: 12, fontWeight: 600 }}>
+                      <span className="font-mono tabular-nums text-amber" style={{ fontSize: 12, fontWeight: 600 }}>
                         {formatMoney(p.targetAmount, currency, true)}
                       </span>
                     </div>
                     <SegmentedBar percent={pct} accent="amber" segments={20} />
                     <div
-                      className="font-mono t-dim"
+                      className="font-mono tabular-nums text-ink-3"
                       style={{
                         display: 'flex',
                         justifyContent: 'space-between',

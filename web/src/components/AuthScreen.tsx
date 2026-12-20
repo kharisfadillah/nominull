@@ -39,16 +39,16 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({ onAuthenticated }) => {
   };
 
   return (
-    <div className="auth-screen">
-      <div className="auth-card corner-ticks">
-        <div className="auth-brand">
+    <div className="min-h-dvh flex items-center justify-center py-6 px-4">
+      <div className="corner-ticks relative w-full max-w-[400px] bg-surface border border-border-strong pt-7 px-6 pb-6">
+        <div className="flex items-center gap-3 mb-6">
           <BrandMark size={40} />
-          <span className="brand-title" style={{ textTransform: 'none', letterSpacing: '0.02em' }}>
-            Nomi<span className="t-volt">Null</span>
+          <span className="font-display text-[28px] font-extrabold leading-none tracking-[0.08em] text-ink" style={{ textTransform: 'none', letterSpacing: '0.02em' }}>
+            Nomi<span className="text-volt">Null</span>
           </span>
         </div>
 
-        <div className="pill-group auth-tabs">
+        <div className="pill-group auth-tabs flex mb-5">
           <button
             type="button"
             className={`pill-btn ${mode === 'SIGN_IN' ? 'active' : ''}`}
@@ -65,7 +65,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({ onAuthenticated }) => {
           </button>
         </div>
 
-        <form className="auth-form" onSubmit={submit}>
+        <form className="flex flex-col gap-3.5" onSubmit={submit}>
           {mode === 'REGISTER' && (
             <div className="field">
               <label className="field-label" htmlFor="auth-name">YOUR NAME</label>
@@ -124,9 +124,9 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({ onAuthenticated }) => {
             </div>
           )}
 
-          {error && <div className="notice notice-vermilion font-mono" role="alert">{error}</div>}
+          {error && <div className="notice notice-vermilion font-mono tabular-nums" role="alert">{error}</div>}
 
-          <button type="submit" className="btn btn-primary auth-submit" disabled={busy}>
+          <button type="submit" className="btn btn-primary justify-center mt-1" disabled={busy}>
             {busy ? 'PLEASE WAIT…' : mode === 'SIGN_IN' ? 'SIGN IN' : 'CREATE ACCOUNT'}
             {!busy && <ArrowRight size={14} />}
           </button>

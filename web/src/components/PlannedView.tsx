@@ -107,7 +107,7 @@ export const PlannedView: React.FC<PlannedViewProps> = ({
           <div className="kpi-label">
             <span>FUNDING GAP</span>
           </div>
-          <div className="kpi-value t-amber">{formatMoney(remainingGap, currency)}</div>
+          <div className="kpi-value text-amber">{formatMoney(remainingGap, currency)}</div>
           <div className="kpi-foot">
             <span>STILL TO ALLOCATE</span>
           </div>
@@ -117,7 +117,7 @@ export const PlannedView: React.FC<PlannedViewProps> = ({
           <div className="kpi-label">
             <span>READY TO EXECUTE</span>
           </div>
-          <div className="kpi-value t-cyan">
+          <div className="kpi-value text-cyan">
             {activePlans.filter((p) => p.fundedAmount >= p.targetAmount).length}
           </div>
           <div className="kpi-foot">
@@ -197,16 +197,16 @@ export const PlannedView: React.FC<PlannedViewProps> = ({
                         </div>
                         <div style={{ fontSize: 16, fontWeight: 700 }}>{plan.title}</div>
                         {plan.notes && (
-                          <div className="t-muted" style={{ fontSize: 12, marginTop: 4 }}>
+                          <div className="text-ink-2" style={{ fontSize: 12, marginTop: 4 }}>
                             {plan.notes}
                           </div>
                         )}
                       </div>
                       <div style={{ textAlign: 'right' }}>
-                        <div className="font-mono" style={{ fontSize: 17, fontWeight: 700 }}>
+                        <div className="font-mono tabular-nums" style={{ fontSize: 17, fontWeight: 700 }}>
                           {formatMoney(plan.targetAmount, currency)}
                         </div>
-                        <div className="font-mono t-dim" style={{ fontSize: 10, marginTop: 3 }}>
+                        <div className="font-mono tabular-nums text-ink-3" style={{ fontSize: 10, marginTop: 3 }}>
                           {plan.executed
                             ? 'EXECUTED'
                             : dLeft >= 0
@@ -218,7 +218,7 @@ export const PlannedView: React.FC<PlannedViewProps> = ({
 
                     <div style={{ marginTop: 14 }}>
                       <div
-                        className="font-mono"
+                        className="font-mono tabular-nums"
                         style={{
                           display: 'flex',
                           justifyContent: 'space-between',
@@ -229,7 +229,7 @@ export const PlannedView: React.FC<PlannedViewProps> = ({
                         <span className={isReady ? 't-volt' : 't-amber'}>
                           FUNDED: {formatMoney(plan.fundedAmount, currency)} ({pct}%)
                         </span>
-                        <span className="t-dim">
+                        <span className="text-ink-3">
                           GAP: {formatMoney(Math.max(0, plan.targetAmount - plan.fundedAmount), currency)}
                         </span>
                       </div>
@@ -251,7 +251,7 @@ export const PlannedView: React.FC<PlannedViewProps> = ({
                       gap: 8,
                     }}
                   >
-                    <span className="font-mono t-dim" style={{ fontSize: 10 }}>
+                    <span className="font-mono tabular-nums text-ink-3" style={{ fontSize: 10 }}>
                       OWNER: {plan.owner}
                     </span>
 
@@ -294,10 +294,10 @@ export const PlannedView: React.FC<PlannedViewProps> = ({
             <div>
               <div className="drawer-head">
                 <div>
-                  <div className="font-mono t-amber" style={{ fontSize: 10, letterSpacing: '0.14em' }}>
+                  <div className="font-mono tabular-nums text-amber" style={{ fontSize: 10, letterSpacing: '0.14em' }}>
                     PLANNED // SINKING TARGET
                   </div>
-                  <div className="font-display" style={{ fontSize: 24, fontWeight: 800 }}>
+                  <div className="font-display uppercase tracking-[0.03em]" style={{ fontSize: 24, fontWeight: 800 }}>
                     NEW PLANNED EXPENSE
                   </div>
                 </div>

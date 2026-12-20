@@ -90,7 +90,7 @@ export function DateInput({ value, onChange, className = '', disabled, min, max 
         createPortal(
           <div
             ref={popRef}
-            className="popover dp-pop"
+            className="fixed z-300 [box-sizing:border-box] flex flex-col bg-surface border border-border-strong border-t-2 border-t-volt [box-shadow:0_16px_40px_rgba(0,0,0,0.35)] animate-[modal-in_0.12s_ease-out] p-2.5 overflow-y-auto"
             role="dialog"
             aria-label="Choose date"
             style={style}
@@ -103,20 +103,20 @@ export function DateInput({ value, onChange, className = '', disabled, min, max 
               }
             }}
           >
-            <div className="dp-head">
-              <button type="button" className="dp-nav" aria-label="Previous month" onClick={() => shift(-1)}>
+            <div className="flex items-center justify-between mb-2">
+              <button type="button" className="inline-flex items-center justify-center w-7 h-7 [background:none] border border-border-strong text-ink-2 cursor-pointer hover:text-ink hover:border-volt" aria-label="Previous month" onClick={() => shift(-1)}>
                 <ChevronLeft size={14} />
               </button>
-              <div className="dp-title">
+              <div className="font-display text-[17px] font-bold tracking-[0.06em] text-ink [&_span]:text-ink-3">
                 {MONTHS[view.m]} <span>{view.y}</span>
               </div>
-              <button type="button" className="dp-nav" aria-label="Next month" onClick={() => shift(1)}>
+              <button type="button" className="inline-flex items-center justify-center w-7 h-7 [background:none] border border-border-strong text-ink-2 cursor-pointer hover:text-ink hover:border-volt" aria-label="Next month" onClick={() => shift(1)}>
                 <ChevronRight size={14} />
               </button>
             </div>
-            <div className="dp-grid">
+            <div className="grid grid-cols-7 gap-0.5">
               {DOW.map((d) => (
-                <div key={d} className="dp-dow">
+                <div key={d} className="h-5.5 flex items-center justify-center font-mono text-[9px] tracking-[0.08em] text-ink-3">
                   {d}
                 </div>
               ))}
@@ -125,7 +125,7 @@ export function DateInput({ value, onChange, className = '', disabled, min, max 
                   key={c.date}
                   type="button"
                   disabled={blocked(c.date)}
-                  className={`dp-day ${c.outside ? 'outside' : ''} ${c.date === today ? 'today' : ''} ${
+                  className={`h-8 [background:none] border border-transparent text-ink font-mono text-[12px] cursor-pointer [&.outside:not(.today):not(.selected)]:text-ink-3 [&.outside:not(.selected):not(:disabled)]:opacity-60 [&:hover:not(:disabled)]:bg-surface-3 [&:hover:not(:disabled)]:border-border-strong [&.today]:border-volt [&.today:not(.selected)]:text-volt [&.selected]:bg-volt [&.selected]:border-volt [&.selected]:text-volt-ink [&.selected]:font-bold [&.selected:not(:disabled)]:opacity-100 [&.selected:hover:not(:disabled)]:!bg-volt [&.selected:hover:not(:disabled)]:!border-volt [&.selected:hover:not(:disabled)]:text-volt-ink [&.selected:hover:not(:disabled)]:font-bold [&.selected:hover:not(:disabled)]:opacity-100 disabled:opacity-25 disabled:cursor-not-allowed ${c.outside ? 'outside' : ''} ${c.date === today ? 'today' : ''} ${
                     c.date === value ? 'selected' : ''
                   }`}
                   onClick={() => pick(c.date)}
@@ -134,9 +134,9 @@ export function DateInput({ value, onChange, className = '', disabled, min, max 
                 </button>
               ))}
             </div>
-            <div className="dp-foot">
+            <div className="flex items-center justify-between mt-2 pt-2 border-t border-t-border font-mono text-[10px] tracking-[0.06em] text-ink-3">
               <span>{sel ? value : 'NO DATE'}</span>
-              <button type="button" className="dp-today" disabled={blocked(today)} onClick={() => pick(today)}>
+              <button type="button" className="[background:none] border-0 py-1 px-0 text-volt font-mono text-[10px] font-semibold tracking-[0.1em] cursor-pointer" disabled={blocked(today)} onClick={() => pick(today)}>
                 TODAY
               </button>
             </div>

@@ -50,9 +50,9 @@ export const LedgerView: React.FC<LedgerViewProps> = ({
       </div>
 
       {/* Filter Toolbar */}
-      <div className="filter-bar">
-        <div className="filter-controls">
-          <div className="filter-search">
+      <div className="flex items-center justify-between flex-wrap gap-2.5 py-3 px-4 border-b border-b-border bg-surface-2">
+        <div className="filter-controls flex items-center gap-2.5 flex-wrap min-w-0 mobile:w-full!">
+          <div className="filter-search relative flex items-center mobile:w-full!">
             <Search
               size={13}
               style={{ position: 'absolute', left: 10, color: 'var(--ink-3)', pointerEvents: 'none' }}
@@ -93,15 +93,15 @@ export const LedgerView: React.FC<LedgerViewProps> = ({
           </Select>
         </div>
 
-        <div className="font-mono" style={{ display: 'flex', gap: 16, fontSize: 11 }}>
-          <span className="t-volt">IN: +{formatMoney(sumIn, currency)}</span>
-          <span className="t-vermilion">OUT: -{formatMoney(sumOut, currency)}</span>
+        <div className="font-mono tabular-nums" style={{ display: 'flex', gap: 16, fontSize: 11 }}>
+          <span className="text-volt">IN: +{formatMoney(sumIn, currency)}</span>
+          <span className="text-vermilion">OUT: -{formatMoney(sumOut, currency)}</span>
           <span>NET: {formatMoney(sumIn - sumOut, currency)}</span>
         </div>
       </div>
 
       <div style={{ overflowX: 'auto' }}>
-        <table className="data-table ledger-table">
+        <table className="data-table mobile:[&_th:last-child]:pl-0 mobile:[&_td:last-child]:pl-0 mobile:[&_.num]:text-[12px] mobile:[&_th:nth-child(3)]:hidden mobile:[&_td:nth-child(3)]:hidden mobile:[&_th:nth-child(5)]:hidden mobile:[&_td:nth-child(5)]:hidden mobile:[&_th:first-child]:pl-2.5 mobile:[&_th:first-child]:pr-0.5 mobile:[&_td:first-child]:pl-2.5 mobile:[&_td:first-child]:pr-0.5 mobile:[&_.num]:pr-2.5">
           <thead>
             <tr>
               <th>DATE</th>
@@ -116,20 +116,20 @@ export const LedgerView: React.FC<LedgerViewProps> = ({
           <tbody>
             {filtered.length === 0 ? (
               <tr>
-                <td colSpan={7} className="font-mono t-dim" style={{ textAlign: 'center', padding: 32 }}>
+                <td colSpan={7} className="font-mono tabular-nums text-ink-3" style={{ textAlign: 'center', padding: 32 }}>
                   NO MATCHING TRANSACTIONS FOUND
                 </td>
               </tr>
             ) : (
               filtered.map((tx) => (
                 <tr key={tx.id}>
-                  <td className="font-mono t-muted" style={{ fontSize: 11, whiteSpace: 'nowrap' }}>
+                  <td className="font-mono tabular-nums text-ink-2" style={{ fontSize: 11, whiteSpace: 'nowrap' }}>
                     {formatShortDate(tx.date)}
                   </td>
                   <td>
                     <div style={{ fontWeight: 500 }}>{tx.title}</div>
                     {tx.notes && (
-                      <div className="t-dim" style={{ fontSize: 11, marginTop: 2 }}>
+                      <div className="text-ink-3" style={{ fontSize: 11, marginTop: 2 }}>
                         {tx.notes}
                       </div>
                     )}
@@ -138,13 +138,13 @@ export const LedgerView: React.FC<LedgerViewProps> = ({
                     <span className="chip">{tx.category}</span>
                   </td>
                   <td>
-                    <div className="scope-cell">
-                      <span className="font-mono t-muted" style={{ fontSize: 10 }}>
+                    <div className="flex gap-1.5 items-center mobile:flex-col mobile:items-start mobile:gap-1">
+                      <span className="font-mono tabular-nums text-ink-2" style={{ fontSize: 10 }}>
                         {tx.member}
                       </span>
                     </div>
                   </td>
-                  <td className="font-mono t-muted" style={{ fontSize: 11 }}>
+                  <td className="font-mono tabular-nums text-ink-2" style={{ fontSize: 11 }}>
                     {tx.account}
                   </td>
                   <td className={`num ${tx.type === 'INCOME' ? 't-volt' : 't-vermilion'}`}>

@@ -175,7 +175,7 @@ export const WalletsView: React.FC<WalletsViewProps> = ({
           <div className="kpi-label">
             <span>CASH &amp; E-WALLET</span>
           </div>
-          <div className="kpi-value t-cyan">{formatMoney(cashLike, currency)}</div>
+          <div className="kpi-value text-cyan">{formatMoney(cashLike, currency)}</div>
           <div className="kpi-foot">
             <span>{active.filter((w) => w.kind === 'CASH' || w.kind === 'EWALLET').length} WALLETS</span>
           </div>
@@ -183,7 +183,7 @@ export const WalletsView: React.FC<WalletsViewProps> = ({
         <div className="kpi-card">
           <div className="kpi-label">
             <span>INTERNAL TRANSFERS</span>
-            <ArrowRightLeft size={14} className="t-cyan" />
+            <ArrowRightLeft size={14} className="text-cyan" />
           </div>
           <div className="kpi-value">{transfers.length}</div>
           <div className="kpi-foot">
@@ -221,13 +221,13 @@ export const WalletsView: React.FC<WalletsViewProps> = ({
         <div className="panel-body">
           <div className="grid-equal-2">
             {visible.map((w) => (
-              <div key={w.id} className="wallet-card" style={{ opacity: w.archived ? 0.55 : 1 }}>
-                <div className="wallet-card-top">
+              <div key={w.id} className="flex flex-col gap-2.5 p-3.5 bg-surface-2 border border-border-strong min-w-0" style={{ opacity: w.archived ? 0.55 : 1 }}>
+                <div className="flex justify-between items-start gap-2.5">
                   <div style={{ minWidth: 0 }}>
-                    <div className="font-mono" style={{ fontWeight: 600, fontSize: 12 }}>
+                    <div className="font-mono tabular-nums" style={{ fontWeight: 600, fontSize: 12 }}>
                       {w.name}
                     </div>
-                    <div className="font-mono t-dim" style={{ fontSize: 10, marginTop: 3 }}>
+                    <div className="font-mono tabular-nums text-ink-3" style={{ fontSize: 10, marginTop: 3 }}>
                       {w.institution} • OWNER: {w.owner}
                     </div>
                   </div>
@@ -237,19 +237,19 @@ export const WalletsView: React.FC<WalletsViewProps> = ({
                 </div>
 
                 <div
-                  className={`font-display wallet-balance ${w.balance < 0 ? 't-vermilion' : ''}`}
+                  className={`font-display uppercase tracking-[0.03em] wallet-balance ${w.balance < 0 ? 't-vermilion' : ''}`}
                 >
                   {formatMoney(w.balance, currency)}
                 </div>
 
-                <div className="wallet-meta font-mono">
+                <div className="font-mono tabular-nums flex flex-wrap gap-y-1 gap-x-3.5 text-[10px] text-ink-3">
                   <span>OPENING {formatMoney(w.openingBalance, currency, true)}</span>
-                  <span className="t-volt">IN +{formatMoney(w.inflow, currency, true)}</span>
-                  <span className="t-vermilion">OUT -{formatMoney(w.outflow, currency, true)}</span>
+                  <span className="text-volt">IN +{formatMoney(w.inflow, currency, true)}</span>
+                  <span className="text-vermilion">OUT -{formatMoney(w.outflow, currency, true)}</span>
                 </div>
 
-                <div className="wallet-actions">
-                  <span className="font-mono t-dim" style={{ fontSize: 10 }}>
+                <div className="flex justify-between items-center gap-2 pt-2.5 border-t border-t-border mobile:flex-col mobile:items-start">
+                  <span className="font-mono tabular-nums text-ink-3" style={{ fontSize: 10 }}>
                     {w.entryCount} ENTRIES • NEGATIVE: {w.negativePolicy === 'BLOCK' ? 'HARD BLOCK' : 'SOFT WARNING'}
                   </span>
                   <div style={{ display: 'flex', gap: 6 }}>
@@ -302,28 +302,28 @@ export const WalletsView: React.FC<WalletsViewProps> = ({
         </div>
         <div className="panel-body" style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
           {transfers.length === 0 && (
-            <div className="font-mono t-dim" style={{ fontSize: 11 }}>
+            <div className="font-mono tabular-nums text-ink-3" style={{ fontSize: 11 }}>
               NO TRANSFERS RECORDED
             </div>
           )}
           {transfers.map((t) => (
-            <div key={t.id} className="transfer-row">
-              <span className="font-mono t-muted" style={{ fontSize: 11, whiteSpace: 'nowrap' }}>
+            <div key={t.id} className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 py-2.5 px-3 bg-surface-2 border border-border">
+              <span className="font-mono tabular-nums text-ink-2" style={{ fontSize: 11, whiteSpace: 'nowrap' }}>
                 {formatShortDate(t.date)}
               </span>
               <div style={{ minWidth: 0 }}>
-                <div className="font-mono transfer-route">
+                <div className="font-mono tabular-nums flex flex-wrap items-center gap-1.5 text-[11px] font-semibold">
                   <span>{t.from}</span>
-                  <ArrowRight size={12} className="t-cyan" />
+                  <ArrowRight size={12} className="text-cyan" />
                   <span>{t.to}</span>
                 </div>
                 {t.note && (
-                  <div className="t-dim" style={{ fontSize: 12, marginTop: 2 }}>
+                  <div className="text-ink-3" style={{ fontSize: 12, marginTop: 2 }}>
                     {t.note}
                   </div>
                 )}
               </div>
-              <span className="font-mono t-cyan" style={{ fontWeight: 600, whiteSpace: 'nowrap' }}>
+              <span className="font-mono tabular-nums text-cyan" style={{ fontWeight: 600, whiteSpace: 'nowrap' }}>
                 {formatMoney(t.amount, currency)}
               </span>
             </div>
@@ -337,10 +337,10 @@ export const WalletsView: React.FC<WalletsViewProps> = ({
             <div>
               <div className="drawer-head">
                 <div>
-                  <div className="font-mono" style={{ fontSize: 10, color: 'var(--volt)', letterSpacing: '0.14em' }}>
+                  <div className="font-mono tabular-nums" style={{ fontSize: 10, color: 'var(--volt)', letterSpacing: '0.14em' }}>
                     WALLETS // {editingId ? 'EDIT' : 'NEW'}
                   </div>
-                  <div className="font-display" style={{ fontSize: 24, fontWeight: 800, marginTop: 2 }}>
+                  <div className="font-display uppercase tracking-[0.03em]" style={{ fontSize: 24, fontWeight: 800, marginTop: 2 }}>
                     {editingId ? 'EDIT WALLET' : 'CREATE WALLET'}
                   </div>
                 </div>
@@ -443,10 +443,10 @@ export const WalletsView: React.FC<WalletsViewProps> = ({
             <div>
               <div className="drawer-head">
                 <div>
-                  <div className="font-mono" style={{ fontSize: 10, color: 'var(--cyan)', letterSpacing: '0.14em' }}>
+                  <div className="font-mono tabular-nums" style={{ fontSize: 10, color: 'var(--cyan)', letterSpacing: '0.14em' }}>
                     WALLETS // INTERNAL MOVE
                   </div>
-                  <div className="font-display" style={{ fontSize: 24, fontWeight: 800, marginTop: 2 }}>
+                  <div className="font-display uppercase tracking-[0.03em]" style={{ fontSize: 24, fontWeight: 800, marginTop: 2 }}>
                     TRANSFER BETWEEN WALLETS
                   </div>
                 </div>
@@ -527,10 +527,10 @@ export const WalletsView: React.FC<WalletsViewProps> = ({
                     onChange={(e) => setTrfNote(e.target.value)}
                   />
                 </div>
-                <div className="notice notice-cyan font-mono">
+                <div className="notice font-mono tabular-nums border-l-cyan">
                   TRANSFERS MOVE BALANCE ONLY. THEY DO NOT COUNT AS INCOME OR EXPENSE.
                 </div>
-                {trfError && <div className="notice notice-vermilion font-mono">{trfError}</div>}
+                {trfError && <div className="notice notice-vermilion font-mono tabular-nums">{trfError}</div>}
               </form>
             </div>
             <div className="drawer-foot">

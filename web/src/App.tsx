@@ -114,13 +114,13 @@ export const App: React.FC = () => {
 
   if (boot.status !== 'READY') {
     return (
-      <div className="boot-screen">
+      <div className="min-h-dvh flex items-center justify-center py-6 px-4 flex-col gap-4 text-[11px] tracking-[0.12em]">
         <BrandMark size={44} />
         {boot.status === 'LOADING' ? (
-          <span className="font-mono t-dim">LOADING LEDGER…</span>
+          <span className="font-mono tabular-nums text-ink-3">LOADING LEDGER…</span>
         ) : (
           <>
-            <span className="font-mono t-vermilion">{boot.message}</span>
+            <span className="font-mono tabular-nums text-vermilion">{boot.message}</span>
             <button type="button" className="btn btn-ghost" onClick={() => void load()}>
               RETRY
             </button>
@@ -482,7 +482,7 @@ const Workspace: React.FC<WorkspaceProps> = ({ initial, theme, setTheme, onSigne
 
   return (
     <SessionContext.Provider value={session}>
-    <div className="app-shell">
+    <div className="grid grid-cols-[252px_1fr] min-h-screen mobile:grid-cols-[1fr] print:block">
       <Sidebar
         activeTab={activeTab}
         onSelectTab={setActiveTab}
@@ -491,16 +491,16 @@ const Workspace: React.FC<WorkspaceProps> = ({ initial, theme, setTheme, onSigne
         onNewEntry={() => setTxModalOpen(true)}
       />
 
-      <div className="main-area">
-        <header className="topbar">
-          <div className="topbar-left">
-            <h1 className="page-title">{meta.title}</h1>
-            <span className="page-meta">
+      <div className="flex flex-col min-w-0">
+        <header className="topbar sticky top-0 z-15 flex items-center justify-between gap-4 py-3.5 px-7 bg-topbar-bg backdrop-blur-[8px] border-b border-b-border mobile:py-2.5 mobile:px-4 mobile:gap-2.5 mobile:[&_.btn-label]:hidden print:hidden!">
+          <div className="flex items-baseline gap-3.5 flex-wrap mobile:min-w-0">
+            <h1 className="font-display text-[30px] font-extrabold tracking-[0.04em] leading-none uppercase mobile:text-[21px]">{meta.title}</h1>
+            <span className="font-mono text-[11px] text-ink-3 tracking-[0.08em] mobile:hidden">
               {meta.subtitle}
             </span>
           </div>
 
-          <div className="topbar-actions">
+          <div className="flex items-center gap-2.5 mobile:gap-1.5 mobile:shrink-0">
             <button
               type="button"
               className="btn btn-ghost"
@@ -520,15 +520,15 @@ const Workspace: React.FC<WorkspaceProps> = ({ initial, theme, setTheme, onSigne
             </button>
             <button
               type="button"
-              className="btn btn-primary topbar-new-entry"
+              className="btn btn-primary mobile:hidden"
               onClick={() => setTxModalOpen(true)}
             >
-              <Plus size={14} /> NEW ENTRY <span className="kbd-hint">[N]</span>
+              <Plus size={14} /> NEW ENTRY <span className="opacity-65 mobile:hidden">[N]</span>
             </button>
           </div>
         </header>
 
-        <main className="page-body">
+        <main className="pt-6 px-7 pb-12 max-w-none w-full flex flex-col gap-5 mobile:pt-4 mobile:px-4 mobile:pb-[84px] print:p-0">
           {activeTab === 'OVERVIEW' && (
             <OverviewView
               wallets={walletBalances.filter((w) => !w.archived)}
@@ -650,7 +650,7 @@ const Workspace: React.FC<WorkspaceProps> = ({ initial, theme, setTheme, onSigne
       </div>
 
       {activeTab !== 'NOMI' && (
-        <div className="nomi-fab-wrap">
+        <div className="fixed right-5 bottom-5 z-60 flex flex-col items-end gap-2.5 pointer-events-none [&>*]:pointer-events-auto mobile:right-3 mobile:bottom-[72px] print:hidden">
           {nomiOpen && (
             <NomiView
               variant="float"
@@ -667,13 +667,13 @@ const Workspace: React.FC<WorkspaceProps> = ({ initial, theme, setTheme, onSigne
           )}
           <button
             type="button"
-            className={`nomi-fab ${nomiOpen ? 'open' : ''}`}
+            className={`inline-flex items-center gap-2 h-11 py-0 px-3.5 bg-volt text-volt-ink border border-volt font-mono text-[11px] font-bold tracking-[0.1em] cursor-pointer [box-shadow:0_10px_28px_rgba(0,0,0,0.35)] [transition:background_0.14s] hover:bg-volt-hover [&.open]:bg-surface [&.open]:text-ink [&.open]:border-border-strong mobile:w-11 mobile:p-0 mobile:justify-center ${nomiOpen ? 'open' : ''}`}
             aria-label={nomiOpen ? 'Close Nomimin' : 'Ask Nomimin'}
             aria-expanded={nomiOpen}
             onClick={() => setNomiOpen((v) => !v)}
           >
             {nomiOpen ? <X size={18} /> : <Sparkles size={18} />}
-            <span className="nomi-fab-label">NOMIMIN</span>
+            <span className="mobile:hidden">NOMIMIN</span>
           </button>
         </div>
       )}
@@ -689,8 +689,8 @@ const Workspace: React.FC<WorkspaceProps> = ({ initial, theme, setTheme, onSigne
       />
 
       {toast && (
-        <div className="toast">
-          <span className="brand-dot" />
+        <div className="fixed bottom-5.5 right-6 bg-surface-2 border border-volt py-2.75 px-4 font-mono text-[11px] text-ink flex items-center gap-2.5 z-150 mobile:left-4 mobile:right-4 mobile:bottom-[70px] print:hidden!">
+          <span className="w-2 h-2 bg-volt inline-block" />
           <span>{toast}</span>
         </div>
       )}
