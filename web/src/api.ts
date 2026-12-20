@@ -12,7 +12,7 @@ import {
 
 export interface AppState {
   household: { name: string; inviteCode: string };
-  me: { name: string; email: string; member: string };
+  me: { name: string; email: string; member: string; avatar: string | null };
   members: Member[];
   aiEnabled: boolean;
   wallets: Wallet[];
@@ -74,6 +74,9 @@ export const api = {
     call<void>('POST', '/auth/register', b),
   login: (b: { email: string; password: string }) => call<void>('POST', '/auth/login', b),
   logout: () => call<void>('POST', '/auth/logout'),
+  updateProfile: (b: { name?: string; avatar?: string | null }) =>
+    call<{ name: string; avatar: string | null }>('PATCH', '/auth/profile', b),
+  changePassword: (b: { currentPassword: string; newPassword: string }) => call<void>('POST', '/auth/password', b),
   state: () => call<AppState>('GET', '/state'),
 
   createWallet: (w: New<Wallet>) => call<Wallet>('POST', '/wallets', w),

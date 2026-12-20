@@ -193,7 +193,7 @@ export class FinanceService {
       await Promise.all([
         this.prisma.household.findUniqueOrThrow({ where: { id: a.householdId } }),
         this.prisma.user.findUniqueOrThrow({ where: { id: a.userId }, include: { member: true } }),
-        this.prisma.member.findMany({ where, orderBy: { createdAt: 'asc' }, include: { user: { select: { name: true } } } }),
+        this.prisma.member.findMany({ where, orderBy: { createdAt: 'asc' }, include: { user: { select: { name: true, avatar: true } } } }),
         this.prisma.wallet.findMany({ where, orderBy: { createdAt: 'asc' }, include: WAL_INC }),
         this.prisma.category.findMany({ where, orderBy: [{ createdAt: 'asc' }, { name: 'asc' }], include: CAT_INC }),
         this.prisma.transaction.findMany({ where, orderBy: [{ date: 'desc' }, { createdAt: 'desc' }], include: TX_INC }),
@@ -205,11 +205,11 @@ export class FinanceService {
       ]);
     return {
       household: { name: household.name, inviteCode: household.inviteCode },
-      me: { name: user.name, email: user.email, member: user.member!.name },
+      me: { name: user.name, email: user.email, member: user.member!.name, avatar: user.avatar },
       // People first, the shared JOINT pseudo-member last.
       members: [
-        ...members.filter((m) => m.userId).map((m) => ({ name: m.name, fullName: m.user!.name, joint: false })),
-        ...members.filter((m) => !m.userId).map((m) => ({ name: m.name, fullName: m.name, joint: true })),
+        ...members.filter((m) => m.userId).map((m) => ({ name: m.name, fullName: m.user!.name, avatar: m.user!.avatar, joint: false })),
+        ...members.filter((m) => !m.userId).map((m) => ({ name: m.name, fullName: m.name, avatar: null, joint: true })),
       ],
       aiEnabled: Boolean(process.env.AI_API_KEY),
       wallets: wallets.map(mapWallet),

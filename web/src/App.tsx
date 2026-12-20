@@ -24,6 +24,7 @@ import { RecurringView } from './components/RecurringView';
 import { PlannedView } from './components/PlannedView';
 import { FamilyVaultsView } from './components/FamilyVaultsView';
 import { TransactionModal } from './components/TransactionModal';
+import { Avatar, ProfileModal } from './components/ProfileModal';
 import { WalletsView } from './components/WalletsView';
 import { CategoriesView } from './components/CategoriesView';
 import { BudgetsView, BudgetWidget } from './components/BudgetsView';
@@ -151,14 +152,19 @@ const Workspace: React.FC<WorkspaceProps> = ({ initial, theme, setTheme, onSigne
   const [activeTab, setActiveTab] = useState<NavTab>('OVERVIEW');
   const currency: CurrencyCode = 'IDR';
 
+  const [me, setMe] = useState(initial.me);
+  const [profileOpen, setProfileOpen] = useState(false);
+  const [signOutOpen, setSignOutOpen] = useState(false);
+  const [signingOut, setSigningOut] = useState(false);
+
   const session = useMemo(
     () => ({
       household: initial.household,
-      me: initial.me,
-      members: initial.members,
+      me,
+      members: initial.members.map((m) => (m.name === me.member ? { ...m, fullName: me.name } : m)),
       aiEnabled: initial.aiEnabled,
     }),
-    [initial]
+    [initial, me]
   );
 
   const [transactions, setTransactions] = useState<Transaction[]>(initial.transactions);
@@ -471,6 +477,7 @@ const Workspace: React.FC<WorkspaceProps> = ({ initial, theme, setTheme, onSigne
     );
 
   const handleSignOut = async () => {
+    setSigningOut(true);
     try {
       await api.logout();
     } finally {
@@ -503,7 +510,7 @@ const Workspace: React.FC<WorkspaceProps> = ({ initial, theme, setTheme, onSigne
           <div className="flex items-center gap-2.5 mobile:gap-1.5 mobile:shrink-0">
             <button
               type="button"
-              className="btn btn-ghost"
+              className="btn btn-ghost hidden mobile:inline-flex"
               onClick={() => setTheme((t) => (t === 'DARK' ? 'LIGHT' : 'DARK'))}
               title="Switch light / dark theme"
             >
@@ -512,9 +519,18 @@ const Workspace: React.FC<WorkspaceProps> = ({ initial, theme, setTheme, onSigne
             </button>
             <button
               type="button"
+              className="btn btn-ghost pl-1.5"
+              onClick={() => setProfileOpen(true)}
+              title={`Profile — ${me.email}`}
+            >
+              <Avatar name={me.name} src={me.avatar} size={22} />
+              <span className="btn-label max-w-[140px] truncate">{me.name.toUpperCase()}</span>
+            </button>
+            <button
+              type="button"
               className="btn btn-ghost"
-              onClick={() => void handleSignOut()}
-              title={`Sign out ${initial.me.email}`}
+              onClick={() => setSignOutOpen(true)}
+              title={`Sign out ${me.email}`}
             >
               <LogOut size={13} /> <span className="btn-label">SIGN OUT</span>
             </button>
@@ -687,6 +703,68 @@ const Workspace: React.FC<WorkspaceProps> = ({ initial, theme, setTheme, onSigne
         expenseCategories={expenseCategoryNames}
         incomeCategories={incomeCategoryNames}
       />
+
+      {profileOpen && (
+        <ProfileModal
+          me={me}
+          onClose={() => setProfileOpen(false)}
+          onSaved={(patch, message) => {
+            setMe((prev) => ({ ...prev, ...patch }));
+            showToast(message);
+          }}
+        />
+      )}
+
+      {signOutOpen && (
+        <div className="modal-backdrop" onClick={() => !signingOut && setSignOutOpen(false)}>
+          <div
+            className="drawer max-w-[420px]"
+            role="alertdialog"
+            aria-modal="true"
+            aria-labelledby="signout-title"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div>
+              <div className="drawer-head">
+                <div>
+                  <div className="font-mono tabular-nums text-vermilion" style={{ fontSize: 10, letterSpacing: '0.14em' }}>
+                    SESSION // {me.email.toUpperCase()}
+                  </div>
+                  <div
+                    id="signout-title"
+                    className="font-display uppercase tracking-[0.03em]"
+                    style={{ fontSize: 24, fontWeight: 800 }}
+                  >
+                    SIGN OUT?
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  className="btn btn-ghost btn-sm"
+                  onClick={() => setSignOutOpen(false)}
+                  disabled={signingOut}
+                  aria-label="Close"
+                >
+                  <X size={14} />
+                </button>
+              </div>
+              <div className="drawer-body">
+                <p className="font-mono tabular-nums text-ink-2" style={{ fontSize: 12, lineHeight: 1.6 }}>
+                  You will need your email and password to sign in again on this device.
+                </p>
+              </div>
+            </div>
+            <div className="drawer-foot">
+              <button type="button" className="btn btn-ghost" onClick={() => setSignOutOpen(false)} disabled={signingOut} autoFocus>
+                CANCEL
+              </button>
+              <button type="button" className="btn btn-danger" onClick={() => void handleSignOut()} disabled={signingOut}>
+                <LogOut size={13} /> {signingOut ? 'SIGNING OUT…' : 'SIGN OUT'}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
 
       {toast && (
         <div className="fixed bottom-5.5 right-6 bg-surface-2 border border-volt py-2.75 px-4 font-mono text-[11px] text-ink flex items-center gap-2.5 z-150 mobile:left-4 mobile:right-4 mobile:bottom-[70px] print:hidden!">
