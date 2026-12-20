@@ -54,8 +54,12 @@ export class AuthController {
   @Throttle({ default: { ttl: 60_000, limit: 10 } })
   @HttpCode(200)
   @Post('password')
-  async changePassword(@Auth() a: AuthCtx, @Body() dto: ChangePasswordDto) {
-    await this.auth.changePassword(a.userId, dto);
+  async changePassword(
+    @Auth() a: AuthCtx,
+    @Body() dto: ChangePasswordDto,
+    @Res({ passthrough: true }) res: Response,
+  ) {
+    this.setCookie(res, await this.auth.changePassword(a.userId, dto));
     return { ok: true };
   }
 }

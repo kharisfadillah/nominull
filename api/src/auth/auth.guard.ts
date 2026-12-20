@@ -9,6 +9,7 @@ import {
 import { Reflector } from '@nestjs/core';
 import { JwtService } from '@nestjs/jwt';
 import { Request } from 'express';
+import { PrismaService } from '../prisma.service';
 
 export const SESSION_COOKIE = 'nn_session';
 
@@ -29,6 +30,7 @@ export class AuthGuard implements CanActivate {
   constructor(
     private readonly jwt: JwtService,
     private readonly reflector: Reflector,
+    private readonly prisma: PrismaService,
   ) {}
 
   async canActivate(ctx: ExecutionContext): Promise<boolean> {
@@ -36,12 +38,19 @@ export class AuthGuard implements CanActivate {
     const req = ctx.switchToHttp().getRequest<Request & { auth?: AuthCtx }>();
     const token = req.cookies?.[SESSION_COOKIE] as string | undefined;
     if (!token) throw new UnauthorizedException('SIGN IN REQUIRED');
+    const expired = new UnauthorizedException('SESSION EXPIRED — SIGN IN AGAIN');
+    let p: { sub: string; hid: string; mid: string; sv?: number };
     try {
-      const p = await this.jwt.verifyAsync<{ sub: string; hid: string; mid: string }>(token);
-      req.auth = { userId: p.sub, householdId: p.hid, memberId: p.mid };
-      return true;
+      p = await this.jwt.verifyAsync(token);
     } catch {
-      throw new UnauthorizedException('SESSION EXPIRED — SIGN IN AGAIN');
+      throw expired;
     }
+    const user = await this.prisma.user.findUnique({
+      where: { id: p.sub },
+      select: { sessionVersion: true },
+    });
+    if (!user || user.sessionVersion !== (p.sv ?? 0)) throw expired;
+    req.auth = { userId: p.sub, householdId: p.hid, memberId: p.mid };
+    return true;
   }
 }

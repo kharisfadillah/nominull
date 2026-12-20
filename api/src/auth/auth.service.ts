@@ -41,8 +41,16 @@ export class AuthService {
   ) {}
 
   private async sign(userId: string) {
-    const member = await this.prisma.member.findUniqueOrThrow({ where: { userId } });
-    return this.jwt.signAsync({ sub: userId, hid: member.householdId, mid: member.id });
+    const member = await this.prisma.member.findUniqueOrThrow({
+      where: { userId },
+      include: { user: { select: { sessionVersion: true } } },
+    });
+    return this.jwt.signAsync({
+      sub: userId,
+      hid: member.householdId,
+      mid: member.id,
+      sv: member.user!.sessionVersion,
+    });
   }
 
   async register(dto: RegisterDto): Promise<string> {
@@ -120,7 +128,8 @@ export class AuthService {
     return { name: user.name, avatar: user.avatar };
   }
 
-  async changePassword(userId: string, dto: ChangePasswordDto) {
+  /** Signs every other device out and returns a fresh session for this one. */
+  async changePassword(userId: string, dto: ChangePasswordDto): Promise<string> {
     const user = await this.prisma.user.findUniqueOrThrow({ where: { id: userId } });
     if (!(await bcrypt.compare(dto.currentPassword, user.passwordHash))) {
       throw new BadRequestException('CURRENT PASSWORD IS WRONG');
@@ -131,7 +140,11 @@ export class AuthService {
     }
     await this.prisma.user.update({
       where: { id: userId },
-      data: { passwordHash: await bcrypt.hash(dto.newPassword, 12) },
+      data: {
+        passwordHash: await bcrypt.hash(dto.newPassword, 12),
+        sessionVersion: { increment: 1 },
+      },
     });
+    return this.sign(userId);
   }
 }

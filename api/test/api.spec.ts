@@ -78,7 +78,13 @@ describe('NomiNull API', () => {
 
     await as(cookie).post('/api/auth/password', { currentPassword: 'nope', newPassword: 'battery-staple' }).expect(400);
     await as(cookie).post('/api/auth/password', { currentPassword: 'correct-horse', newPassword: 'short' }).expect(400);
-    await as(cookie).post('/api/auth/password', { currentPassword: 'correct-horse', newPassword: 'battery-staple' }).expect(200);
+    const other = sessionOf(await http.post('/api/auth/login').send({ email: 'kharis@example.com', password: 'correct-horse' }));
+    const changed = await as(cookie).post('/api/auth/password', { currentPassword: 'correct-horse', newPassword: 'battery-staple' }).expect(200);
+    // Every earlier session is signed out; the device that changed it gets a fresh one.
+    await as(other).get('/api/state').expect(401);
+    await as(cookie).get('/api/state').expect(401);
+    cookie = sessionOf(changed);
+    await as(cookie).get('/api/state').expect(200);
     await http.post('/api/auth/login').send({ email: 'kharis@example.com', password: 'correct-horse' }).expect(401);
     await http.post('/api/auth/login').send({ email: 'kharis@example.com', password: 'battery-staple' }).expect(200);
   });

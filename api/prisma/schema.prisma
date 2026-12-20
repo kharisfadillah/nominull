@@ -60,6 +60,8 @@ model User {
   name         String
   // Small data URL, resized in the browser before upload.
   avatar       String?
+  // Bumped on password change; sessions signed with an older value are rejected.
+  sessionVersion Int    @default(0)
   createdAt    DateTime @default(now())
   member       Member?
 }
