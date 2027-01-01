@@ -2,6 +2,7 @@ import { Children, isValidElement, useEffect, useMemo, useRef, useState } from '
 import type { ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { Check, Search } from 'lucide-react';
+import { useI18n } from '../../i18n';
 import { usePopover } from './usePopover';
 
 interface Option {
@@ -40,7 +41,8 @@ function collect(children: ReactNode, out: Option[]) {
 }
 
 /** Searchable combobox with the same contract as a native <select> with <option> children. */
-export function Select({ value, onChange, children, className = '', disabled, searchPlaceholder = 'Search…' }: SelectProps) {
+export function Select({ value, onChange, children, className = '', disabled, searchPlaceholder }: SelectProps) {
+  const { t } = useI18n();
   const options = useMemo(() => {
     const out: Option[] = [];
     collect(children, out);
@@ -133,7 +135,7 @@ export function Select({ value, onChange, children, className = '', disabled, se
               <input
                 autoFocus
                 value={query}
-                placeholder={searchPlaceholder}
+                placeholder={searchPlaceholder ?? t('select.search')}
                 onChange={(e) => {
                   setQuery(e.target.value);
                   setCursor(0);
@@ -141,7 +143,7 @@ export function Select({ value, onChange, children, className = '', disabled, se
               />
             </div>
             <div className="overflow-y-auto max-h-[232px] p-1" role="listbox" ref={listRef}>
-              {filtered.length === 0 && <div className="py-3.5 px-2 text-center font-mono text-[10px] tracking-[0.1em] text-ink-3">NO MATCH</div>}
+              {filtered.length === 0 && <div className="py-3.5 px-2 text-center font-mono text-[10px] tracking-[0.1em] text-ink-3">{t('select.noMatch')}</div>}
               {filtered.map((o, i) => (
                 <button
                   key={o.value}

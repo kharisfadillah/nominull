@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Plus, Scale, Shield, Users, Wallet, X } from 'lucide-react';
 import { CurrencyCode, Transaction, Vault, WalletWithBalance } from '../types';
+import { useI18n } from '../i18n';
 import { formatMoney } from '../utils/format';
 import { CURRENT_MONTH, monthLabel } from '../utils/finance';
 import { useSession } from '../session';
@@ -25,6 +26,7 @@ export const FamilyVaultsView: React.FC<FamilyVaultsViewProps> = ({
   onDepositVault,
   onCreateVault,
 }) => {
+  const { locale, t } = useI18n();
   const { members, household } = useSession();
   const people = members.filter((m) => !m.joint);
   const pair = people.length === 2;
@@ -80,14 +82,14 @@ export const FamilyVaultsView: React.FC<FamilyVaultsViewProps> = ({
         <div className="panel-header">
           <div className="panel-title">
             <Scale size={14} className="text-cyan" />
-            <span>HOUSEHOLD SHARED SPLIT &amp; SETTLEMENT ENGINE</span>
+            <span>{t('family.splitTitle')}</span>
           </div>
           {pair ? (
             <div className="pill-group">
               {[
-                { label: 'PROPORTIONAL 60/40', val: 60 },
-                { label: 'EQUAL 50/50', val: 50 },
-                { label: 'WEIGHTED 70/30', val: 70 },
+                { label: t('family.ratio6040'), val: 60 },
+                { label: t('family.ratio5050'), val: 50 },
+                { label: t('family.ratio7030'), val: 70 },
               ].map((opt) => (
                 <button
                   key={opt.val}
@@ -100,7 +102,7 @@ export const FamilyVaultsView: React.FC<FamilyVaultsViewProps> = ({
               ))}
             </div>
           ) : (
-            <span className="panel-tag">{people.length > 1 ? 'EQUAL SPLIT' : 'ONE MEMBER'}</span>
+            <span className="panel-tag">{people.length > 1 ? t('family.equalSplit') : t('family.oneMember')}</span>
           )}
         </div>
 
@@ -112,13 +114,13 @@ export const FamilyVaultsView: React.FC<FamilyVaultsViewProps> = ({
                 style={{ background: 'var(--surface-2)', border: '1px solid var(--border)', padding: 16 }}
               >
                 <div className="font-mono tabular-nums text-ink-2" style={{ fontSize: 10, letterSpacing: '0.12em' }}>
-                  {r.name} // SHARE ({r.percent}%)
+                  {t('family.shareHeader', { name: r.name, pct: r.percent })}
                 </div>
                 <div className="font-mono tabular-nums" style={{ fontSize: 22, fontWeight: 700, marginTop: 8 }}>
                   {formatMoney(r.paid, currency)}
                 </div>
                 <div className="font-mono tabular-nums text-ink-3" style={{ fontSize: 11, marginTop: 6 }}>
-                  TARGET SHARE: {formatMoney(r.target, currency)}
+                  {t('family.targetShare', { amount: formatMoney(r.target, currency) })}
                 </div>
               </div>
             ))}
@@ -131,11 +133,11 @@ export const FamilyVaultsView: React.FC<FamilyVaultsViewProps> = ({
               }}
             >
               <div className="font-mono tabular-nums text-cyan" style={{ fontSize: 10, letterSpacing: '0.12em' }}>
-                NET MONTHLY SETTLEMENT
+                {t('family.netSettlement')}
               </div>
               {people.length < 2 ? (
                 <div className="font-mono tabular-nums" style={{ fontSize: 11, marginTop: 8, color: 'var(--ink)', lineHeight: 1.5 }}>
-                  A SPLIT NEEDS TWO PEOPLE. SHARE THE INVITE CODE BELOW SO YOUR PARTNER CAN JOIN.
+                  {t('family.needTwoPeople')}
                 </div>
               ) : pair ? (
                 <>
@@ -144,19 +146,21 @@ export const FamilyVaultsView: React.FC<FamilyVaultsViewProps> = ({
                   </div>
                   <div className="font-mono tabular-nums" style={{ fontSize: 11, marginTop: 6, color: 'var(--ink)' }}>
                     {settlement === 0
-                      ? 'ALL BALANCED — NO TRANSFER NEEDED'
+                      ? t('family.allBalanced')
                       : rows[0].delta > 0
-                        ? `${rows[1].name} → ${rows[0].name} TO SETTLE DIRECT SPEND`
-                        : `${rows[0].name} → ${rows[1].name} TO SETTLE DIRECT SPEND`}
+                        ? t('family.settleArrow', { from: rows[1].name, to: rows[0].name })
+                        : t('family.settleArrow', { from: rows[0].name, to: rows[1].name })}
                   </div>
                 </>
               ) : (
                 <div className="font-mono tabular-nums" style={{ fontSize: 11, marginTop: 8, color: 'var(--ink)', lineHeight: 1.7 }}>
                   {rows.every((r) => r.delta === 0)
-                    ? 'ALL BALANCED — NO TRANSFER NEEDED'
+                    ? t('family.allBalanced')
                     : rows.map((r) => (
                         <div key={r.name}>
-                          {r.name} {r.delta >= 0 ? 'RECEIVES' : 'PAYS'} {formatMoney(Math.abs(r.delta), currency)}
+                          {r.delta >= 0
+                            ? t('family.receives', { name: r.name, amount: formatMoney(Math.abs(r.delta), currency) })
+                            : t('family.pays', { name: r.name, amount: formatMoney(Math.abs(r.delta), currency) })}
                         </div>
                       ))}
                 </div>
@@ -179,10 +183,10 @@ export const FamilyVaultsView: React.FC<FamilyVaultsViewProps> = ({
             }}
           >
             <span>
-              TOTAL HOUSEHOLD SPEND ({monthLabel(CURRENT_MONTH)}): {formatMoney(totalFamilySpend, currency)}
+              {t('family.totalSpend', { month: monthLabel(CURRENT_MONTH, locale), amount: formatMoney(totalFamilySpend, currency) })}
             </span>
-            <span>PAID FROM JOINT POOL: {formatMoney(jointPoolPaid, currency)}</span>
-            <span>DIRECT OUT-OF-POCKET: {formatMoney(directShared, currency)}</span>
+            <span>{t('family.paidJoint', { amount: formatMoney(jointPoolPaid, currency) })}</span>
+            <span>{t('family.directOut', { amount: formatMoney(directShared, currency) })}</span>
           </div>
         </div>
       </section>
@@ -192,13 +196,13 @@ export const FamilyVaultsView: React.FC<FamilyVaultsViewProps> = ({
         <div className="panel-header">
           <div className="panel-title">
             <Users size={14} />
-            <span>HOUSEHOLD ACCESS</span>
+            <span>{t('family.accessTitle')}</span>
           </div>
           <span className="panel-tag">{household.name.toUpperCase()}</span>
         </div>
         <div className="panel-body grid grid-cols-[1fr_1fr] gap-6 mobile:grid-cols-[1fr]">
           <div>
-            <div className="field-label">MEMBERS WITH A LOGIN</div>
+            <div className="field-label">{t('family.membersLogin')}</div>
             <div className="font-mono tabular-nums" style={{ fontSize: 12, marginTop: 6, lineHeight: 1.7 }}>
               {people.map((m) => (
                 <div key={m.name}>
@@ -208,11 +212,10 @@ export const FamilyVaultsView: React.FC<FamilyVaultsViewProps> = ({
             </div>
           </div>
           <div>
-            <div className="field-label">INVITE CODE</div>
+            <div className="field-label">{t('family.inviteCode')}</div>
             <div className="font-mono tabular-nums text-volt text-[22px] font-bold tracking-[0.18em] mt-1.5 select-all">{household.inviteCode}</div>
             <div className="font-mono tabular-nums text-ink-3" style={{ fontSize: 10, marginTop: 6, lineHeight: 1.5 }}>
-              A FAMILY MEMBER ENTERS THIS CODE WHEN CREATING AN ACCOUNT TO JOIN THIS HOUSEHOLD.
-              ANYONE WITH THE CODE SEES ALL DATA HERE.
+              {t('family.inviteDesc')}
             </div>
           </div>
         </div>
@@ -223,18 +226,19 @@ export const FamilyVaultsView: React.FC<FamilyVaultsViewProps> = ({
         <div className="panel-header">
           <div className="panel-title">
             <Shield size={14} className="text-volt" />
-            <span>RING-FENCED VAULTS &amp; EMERGENCY RUNWAY</span>
+            <span>{t('family.vaultsTitle')}</span>
           </div>
           <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
             <span className="panel-tag">
-              TOTAL RESERVED:{' '}
-              {formatMoney(
-                vaults.reduce((acc, v) => acc + v.balance, 0),
-                currency
-              )}
+              {t('family.totalReserved', {
+                amount: formatMoney(
+                  vaults.reduce((acc, v) => acc + v.balance, 0),
+                  currency
+                ),
+              })}
             </span>
             <button type="button" className="btn btn-ghost btn-sm" onClick={() => setShowVault(true)}>
-              <Plus size={11} /> NEW VAULT
+              <Plus size={11} /> {t('family.newVault')}
             </button>
           </div>
         </div>
@@ -242,7 +246,7 @@ export const FamilyVaultsView: React.FC<FamilyVaultsViewProps> = ({
         <div className="panel-body">
           {vaults.length === 0 && (
             <div className="font-mono tabular-nums text-ink-3" style={EMPTY_NOTE}>
-              NO VAULTS YET. CREATE ONE FOR AN EMERGENCY FUND, EDUCATION OR TAX RESERVE.
+              {t('family.emptyVaults')}
             </div>
           )}
           <div className="grid grid-cols-[repeat(3,1fr)] gap-3.5 [&>*]:min-w-0 tablet:grid-cols-[1fr]">
@@ -284,7 +288,7 @@ export const FamilyVaultsView: React.FC<FamilyVaultsViewProps> = ({
                       {formatMoney(v.balance, currency)}
                     </div>
                     <div className="font-mono tabular-nums text-ink-3" style={{ fontSize: 11, marginTop: 2 }}>
-                      TARGET: {formatMoney(v.target, currency)}
+                      {t('family.targetMeta', { amount: formatMoney(v.target, currency) })}
                     </div>
 
                     <div style={{ marginTop: 12 }}>
@@ -305,14 +309,14 @@ export const FamilyVaultsView: React.FC<FamilyVaultsViewProps> = ({
                     }}
                   >
                     <span className="font-mono tabular-nums text-ink-3" style={{ fontSize: 10 }}>
-                      AUTO: +{formatMoney(v.monthlyContribution, currency, true)}/MO
+                      {t('family.autoMeta', { amount: formatMoney(v.monthlyContribution, currency, true, locale) })}
                     </span>
                     <button
                       type="button"
                       className="btn btn-ghost btn-sm"
                       onClick={() => onDepositVault(v.id, depositStep)}
                     >
-                      <Plus size={11} /> DEPOSIT {formatMoney(depositStep, currency, true)}
+                      <Plus size={11} /> {t('family.deposit', { amount: formatMoney(depositStep, currency, true, locale) })}
                     </button>
                   </div>
                 </div>
@@ -327,14 +331,14 @@ export const FamilyVaultsView: React.FC<FamilyVaultsViewProps> = ({
         <div className="panel-header">
           <div className="panel-title">
             <Wallet size={14} />
-            <span>WALLETS DIRECTORY</span>
+            <span>{t('family.walletsDirectory')}</span>
           </div>
-          <span className="panel-tag">{wallets.length} WALLETS TRACKED</span>
+          <span className="panel-tag">{t('family.walletsTracked', { count: wallets.length })}</span>
         </div>
         <div className="panel-body">
           {wallets.length === 0 && (
             <div className="font-mono tabular-nums text-ink-3" style={EMPTY_NOTE}>
-              NO WALLETS YET.
+              {t('family.emptyWallets')}
             </div>
           )}
           <div className="grid-equal-2">
@@ -355,7 +359,7 @@ export const FamilyVaultsView: React.FC<FamilyVaultsViewProps> = ({
                     {acc.name}
                   </div>
                   <div className="font-mono tabular-nums text-ink-3" style={{ fontSize: 10, marginTop: 3 }}>
-                    {acc.institution} • {acc.kind} • OWNER: {acc.owner}
+                    {t('family.walletMeta', { institution: acc.institution, kind: acc.kind, owner: acc.owner })}
                   </div>
                 </div>
                 <div style={{ textAlign: 'right' }}>
@@ -376,22 +380,22 @@ export const FamilyVaultsView: React.FC<FamilyVaultsViewProps> = ({
               <div className="drawer-head">
                 <div>
                   <div className="font-mono tabular-nums text-volt" style={{ fontSize: 10, letterSpacing: '0.14em' }}>
-                    VAULT // RING-FENCED RESERVE
+                    {t('family.drawerTag')}
                   </div>
                   <div className="font-display uppercase tracking-[0.03em]" style={{ fontSize: 24, fontWeight: 800 }}>
-                    NEW VAULT
+                    {t('family.newVault')}
                   </div>
                 </div>
-                <button type="button" className="btn btn-ghost btn-sm" onClick={() => setShowVault(false)}>
+                <button type="button" className="btn btn-ghost btn-sm" onClick={() => setShowVault(false)} aria-label={t('common.close')}>
                   <X size={14} />
                 </button>
               </div>
               <form id="vault-form" className="drawer-body" onSubmit={submitVault}>
                 <div className="field">
-                  <label className="field-label">VAULT NAME</label>
+                  <label className="field-label">{t('family.vaultName')}</label>
                   <input
                     className="input"
-                    placeholder="e.g. Emergency Fund"
+                    placeholder={t('family.vaultNamePlaceholder')}
                     value={vaultName}
                     onChange={(e) => setVaultName(e.target.value)}
                     maxLength={80}
@@ -400,7 +404,7 @@ export const FamilyVaultsView: React.FC<FamilyVaultsViewProps> = ({
                   />
                 </div>
                 <div className="field">
-                  <label className="field-label">TARGET AMOUNT ({currency})</label>
+                  <label className="field-label">{t('family.targetAmount', { currency })}</label>
                   <input
                     className="input input-mono"
                     type="number"
@@ -412,7 +416,7 @@ export const FamilyVaultsView: React.FC<FamilyVaultsViewProps> = ({
                   />
                 </div>
                 <div className="field">
-                  <label className="field-label">NOTE (OPTIONAL)</label>
+                  <label className="field-label">{t('family.noteOptional')}</label>
                   <input
                     className="input"
                     value={vaultNote}
@@ -424,10 +428,10 @@ export const FamilyVaultsView: React.FC<FamilyVaultsViewProps> = ({
             </div>
             <div className="drawer-foot">
               <button type="button" className="btn btn-ghost" onClick={() => setShowVault(false)}>
-                CANCEL
+                {t('common.cancel')}
               </button>
               <button type="submit" form="vault-form" className="btn btn-primary">
-                CREATE VAULT
+                {t('family.createVault')}
               </button>
             </div>
           </div>

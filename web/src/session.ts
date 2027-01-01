@@ -1,5 +1,5 @@
 import { createContext, useContext } from 'react';
-import { Member } from './types';
+import { Locale, Member } from './types';
 
 export interface Session {
   household: { name: string; inviteCode: string };
@@ -16,4 +16,5 @@ export function useSession(): Session {
   return s;
 }
 
-export const memberLabel = (m: Member) => (m.joint ? 'JOINT HOUSEHOLD' : m.name);
+export const memberLabel = (m: Member, locale: Locale = 'EN') =>
+  m.joint ? (locale === 'ID' ? 'KAS BERSAMA' : 'JOINT HOUSEHOLD') : m.name;

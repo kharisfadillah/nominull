@@ -3,10 +3,18 @@ import { DateInput } from './ui/DateInput';
 import React, { useState } from 'react';
 import { CheckCircle2, Plus, Sparkles, X } from 'lucide-react';
 import { CurrencyCode, MemberId, PlannedExpense, PlanPriority } from '../types';
+import { useI18n } from '../i18n';
 import { daysUntil, formatMoney, parseInputToIDR } from '../utils/format';
 import { SegmentedBar } from './SegmentedBar';
 import { CURRENT_MONTH, shiftMonth } from '../utils/finance';
 import { memberLabel, useSession } from '../session';
+
+const PRIORITY_KEY = {
+  ALL: 'planned.priority.ALL',
+  ESSENTIAL: 'planned.priority.ESSENTIAL',
+  SCHEDULED: 'planned.priority.SCHEDULED',
+  ASPIRATIONAL: 'planned.priority.ASPIRATIONAL',
+} as const;
 
 interface PlannedViewProps {
   planned: PlannedExpense[];
@@ -25,6 +33,7 @@ export const PlannedView: React.FC<PlannedViewProps> = ({
   onAddPlanned,
   expenseCategories: EXPENSE_CATEGORIES,
 }) => {
+  const { locale, t } = useI18n();
   const [priorityFilter, setPriorityFilter] = useState<'ALL' | PlanPriority>('ALL');
   const [showAdd, setShowAdd] = useState(false);
 
@@ -83,52 +92,52 @@ export const PlannedView: React.FC<PlannedViewProps> = ({
       <section className="kpi-strip">
         <div className="kpi-card">
           <div className="kpi-label">
-            <span>PLANNED COMMITMENTS</span>
-            <span className="chip chip-amber">{activePlans.length} ACTIVE</span>
+            <span>{t('planned.commitments')}</span>
+            <span className="chip chip-amber">{t('planned.activeCount', { count: activePlans.length })}</span>
           </div>
           <div className="kpi-value">{formatMoney(totalTarget, currency)}</div>
           <div className="kpi-foot">
-            <span>UPCOMING NON-ROUTINE SPEND</span>
+            <span>{t('planned.upcomingSpend')}</span>
           </div>
         </div>
 
         <div className="kpi-card hero">
           <div className="kpi-label">
-            <span>RING-FENCED / FUNDED</span>
+            <span>{t('planned.ringFenced')}</span>
             <span className="chip chip-volt">{overallPct}%</span>
           </div>
           <div className="kpi-value">{formatMoney(totalFunded, currency)}</div>
           <div className="kpi-foot">
-            <span>RESERVED ACROSS PLANS</span>
+            <span>{t('planned.reservedAcross')}</span>
           </div>
         </div>
 
         <div className="kpi-card">
           <div className="kpi-label">
-            <span>FUNDING GAP</span>
+            <span>{t('planned.fundingGap')}</span>
           </div>
           <div className="kpi-value text-amber">{formatMoney(remainingGap, currency)}</div>
           <div className="kpi-foot">
-            <span>STILL TO ALLOCATE</span>
+            <span>{t('planned.stillToAllocate')}</span>
           </div>
         </div>
 
         <div className="kpi-card">
           <div className="kpi-label">
-            <span>READY TO EXECUTE</span>
+            <span>{t('planned.readyToExecute')}</span>
           </div>
           <div className="kpi-value text-cyan">
             {activePlans.filter((p) => p.fundedAmount >= p.targetAmount).length}
           </div>
           <div className="kpi-foot">
-            <span>100% FUNDED &amp; ACTIONABLE</span>
+            <span>{t('planned.fundedActionable')}</span>
           </div>
         </div>
       </section>
 
       <div className="panel corner-ticks">
         <div className="panel-header">
-          <div className="panel-title">PLANNED EXPENSES ROADMAP</div>
+          <div className="panel-title">{t('planned.roadmapTitle')}</div>
           <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
             <div className="pill-group">
               {(['ALL', 'ESSENTIAL', 'SCHEDULED', 'ASPIRATIONAL'] as const).map((pr) => (
@@ -138,12 +147,12 @@ export const PlannedView: React.FC<PlannedViewProps> = ({
                   className={`pill-btn ${priorityFilter === pr ? 'active' : ''}`}
                   onClick={() => setPriorityFilter(pr)}
                 >
-                  {pr}
+                  {t(PRIORITY_KEY[pr])}
                 </button>
               ))}
             </div>
             <button type="button" className="btn btn-primary btn-sm" onClick={() => setShowAdd(true)}>
-              <Plus size={12} /> ADD PLANNED EXPENSE
+              <Plus size={12} /> {t('planned.addBtn')}
             </button>
           </div>
         </div>
@@ -192,7 +201,7 @@ export const PlannedView: React.FC<PlannedViewProps> = ({
                     >
                       <div>
                         <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginBottom: 6 }}>
-                          <span className={`chip ${priorityChip}`}>{plan.priority}</span>
+                          <span className={`chip ${priorityChip}`}>{t(PRIORITY_KEY[plan.priority])}</span>
                           <span className="chip">{plan.category}</span>
                         </div>
                         <div style={{ fontSize: 16, fontWeight: 700 }}>{plan.title}</div>
@@ -208,10 +217,10 @@ export const PlannedView: React.FC<PlannedViewProps> = ({
                         </div>
                         <div className="font-mono tabular-nums text-ink-3" style={{ fontSize: 10, marginTop: 3 }}>
                           {plan.executed
-                            ? 'EXECUTED'
+                            ? t('planned.executed')
                             : dLeft >= 0
-                              ? `DUE IN ${dLeft}D (${plan.targetDate})`
-                              : `OVERDUE (${plan.targetDate})`}
+                              ? t('planned.dueIn', { days: dLeft, date: plan.targetDate })
+                              : t('planned.overdue', { date: plan.targetDate })}
                         </div>
                       </div>
                     </div>
@@ -227,10 +236,10 @@ export const PlannedView: React.FC<PlannedViewProps> = ({
                         }}
                       >
                         <span className={isReady ? 't-volt' : 't-amber'}>
-                          FUNDED: {formatMoney(plan.fundedAmount, currency)} ({pct}%)
+                          {t('planned.funded', { amount: formatMoney(plan.fundedAmount, currency), pct })}
                         </span>
                         <span className="text-ink-3">
-                          GAP: {formatMoney(Math.max(0, plan.targetAmount - plan.fundedAmount), currency)}
+                          {t('planned.gap', { amount: formatMoney(Math.max(0, plan.targetAmount - plan.fundedAmount), currency) })}
                         </span>
                       </div>
                       <SegmentedBar
@@ -252,12 +261,12 @@ export const PlannedView: React.FC<PlannedViewProps> = ({
                     }}
                   >
                     <span className="font-mono tabular-nums text-ink-3" style={{ fontSize: 10 }}>
-                      OWNER: {plan.owner}
+                      {t('planned.ownerPrefix', { owner: plan.owner })}
                     </span>
 
                     {plan.executed ? (
                       <span className="chip chip-volt">
-                        <CheckCircle2 size={11} /> LOGGED TO LEDGER
+                        <CheckCircle2 size={11} /> {t('planned.loggedToLedger')}
                       </span>
                     ) : (
                       <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', justifyContent: 'flex-end' }}>
@@ -267,7 +276,7 @@ export const PlannedView: React.FC<PlannedViewProps> = ({
                             className="btn btn-ghost btn-sm"
                             onClick={() => onAllocate(plan.id, quickStepIDR)}
                           >
-                            + ALLOCATE {formatMoney(quickStepIDR, currency, true)}
+                            {t('planned.allocate', { amount: formatMoney(quickStepIDR, currency, true, locale) })}
                           </button>
                         )}
                         <button
@@ -275,7 +284,7 @@ export const PlannedView: React.FC<PlannedViewProps> = ({
                           className={`btn btn-sm ${isReady ? 'btn-primary' : 'btn-ghost'}`}
                           onClick={() => onExecute(plan)}
                         >
-                          <Sparkles size={11} /> EXECUTE &rarr; LEDGER
+                          <Sparkles size={11} /> {t('planned.execute')}
                         </button>
                       </div>
                     )}
@@ -295,22 +304,22 @@ export const PlannedView: React.FC<PlannedViewProps> = ({
               <div className="drawer-head">
                 <div>
                   <div className="font-mono tabular-nums text-amber" style={{ fontSize: 10, letterSpacing: '0.14em' }}>
-                    PLANNED // SINKING TARGET
+                    {t('planned.drawerTag')}
                   </div>
                   <div className="font-display uppercase tracking-[0.03em]" style={{ fontSize: 24, fontWeight: 800 }}>
-                    NEW PLANNED EXPENSE
+                    {t('planned.drawerTitle')}
                   </div>
                 </div>
-                <button type="button" className="btn btn-ghost btn-sm" onClick={() => setShowAdd(false)}>
+                <button type="button" className="btn btn-ghost btn-sm" onClick={() => setShowAdd(false)} aria-label={t('common.close')}>
                   <X size={14} />
                 </button>
               </div>
               <form id="plan-form" className="drawer-body" onSubmit={handleSubmit}>
                 <div className="field">
-                  <label className="field-label">PLAN TITLE</label>
+                  <label className="field-label">{t('planned.planTitle')}</label>
                   <input
                     className="input"
-                    placeholder="e.g. Annual Car Service, Family Holiday"
+                    placeholder={t('planned.planTitlePlaceholder')}
                     value={title}
                     onChange={(e) => setTitle(e.target.value)}
                     required
@@ -320,7 +329,7 @@ export const PlannedView: React.FC<PlannedViewProps> = ({
 
                 <div className="field-row">
                   <div className="field">
-                    <label className="field-label">TARGET AMOUNT ({currency})</label>
+                    <label className="field-label">{t('planned.targetAmount', { currency })}</label>
                     <input
                       className="input input-mono"
                       type="number"
@@ -331,7 +340,7 @@ export const PlannedView: React.FC<PlannedViewProps> = ({
                     />
                   </div>
                   <div className="field">
-                    <label className="field-label">ALREADY FUNDED ({currency})</label>
+                    <label className="field-label">{t('planned.alreadyFunded', { currency })}</label>
                     <input
                       className="input input-mono"
                       type="number"
@@ -344,7 +353,7 @@ export const PlannedView: React.FC<PlannedViewProps> = ({
 
                 <div className="field-row">
                   <div className="field">
-                    <label className="field-label">TARGET DATE</label>
+                    <label className="field-label">{t('planned.targetDate')}</label>
                     <DateInput
                       className="input input-mono"
                       value={targetDate}
@@ -353,22 +362,22 @@ export const PlannedView: React.FC<PlannedViewProps> = ({
                     />
                   </div>
                   <div className="field">
-                    <label className="field-label">PRIORITY</label>
+                    <label className="field-label">{t('planned.priority')}</label>
                     <Select
                       className="select input-mono"
                       value={priority}
                       onChange={(e) => setPriority(e.target.value as PlanPriority)}
                     >
-                      <option value="ESSENTIAL">ESSENTIAL</option>
-                      <option value="SCHEDULED">SCHEDULED</option>
-                      <option value="ASPIRATIONAL">ASPIRATIONAL</option>
+                      <option value="ESSENTIAL">{t('planned.priority.ESSENTIAL')}</option>
+                      <option value="SCHEDULED">{t('planned.priority.SCHEDULED')}</option>
+                      <option value="ASPIRATIONAL">{t('planned.priority.ASPIRATIONAL')}</option>
                     </Select>
                   </div>
                 </div>
 
                 <div className="field-row">
                   <div className="field">
-                    <label className="field-label">CATEGORY</label>
+                    <label className="field-label">{t('common.category')}</label>
                     <Select
                       className="select input-mono"
                       value={category}
@@ -384,23 +393,23 @@ export const PlannedView: React.FC<PlannedViewProps> = ({
                 </div>
 
                 <div className="field">
-                  <label className="field-label">OWNER</label>
+                  <label className="field-label">{t('common.owner')}</label>
                   <Select
                     className="select input-mono"
                     value={owner}
                     onChange={(e) => setOwner(e.target.value as MemberId)}
                   >
-{members.map((m) => (
-                      <option key={m.name} value={m.name}>{memberLabel(m)}</option>
+                    {members.map((m) => (
+                      <option key={m.name} value={m.name}>{memberLabel(m, locale)}</option>
                     ))}
                   </Select>
                 </div>
 
                 <div className="field">
-                  <label className="field-label">NOTES</label>
+                  <label className="field-label">{t('planned.notes')}</label>
                   <input
                     className="input"
-                    placeholder="Optional breakdown or funding rule..."
+                    placeholder={t('planned.notesPlaceholder')}
                     value={notes}
                     onChange={(e) => setNotes(e.target.value)}
                   />
@@ -409,10 +418,10 @@ export const PlannedView: React.FC<PlannedViewProps> = ({
             </div>
             <div className="drawer-foot">
               <button type="button" className="btn btn-ghost" onClick={() => setShowAdd(false)}>
-                CANCEL
+                {t('common.cancel')}
               </button>
               <button type="submit" form="plan-form" className="btn btn-primary">
-                CREATE PLAN
+                {t('planned.createPlan')}
               </button>
             </div>
           </div>

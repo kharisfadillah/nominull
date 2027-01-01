@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import { ChevronDown, LogOut, UserRound } from 'lucide-react';
+import { useI18n } from '../i18n';
 import { Avatar } from './ProfileModal';
 import { usePopover } from './ui/usePopover';
 
@@ -15,6 +16,7 @@ const ITEM =
 
 /** Header account button: opens a menu with the profile and sign-out actions. */
 export function AccountMenu({ me, onProfile, onSignOut }: AccountMenuProps) {
+  const { t } = useI18n();
   const { open, setOpen, close, style, triggerRef, popRef } = usePopover(220, 150, 'end');
 
   useEffect(() => {
@@ -58,7 +60,7 @@ export function AccountMenu({ me, onProfile, onSignOut }: AccountMenuProps) {
             setOpen(true);
           }
         }}
-        title={`Account — ${me.email}`}
+        title={t('account.title', { email: me.email })}
       >
         <Avatar name={me.name} src={me.avatar} size={22} />
         <span className="btn-label max-w-[140px] truncate">{me.name.toUpperCase()}</span>
@@ -69,7 +71,7 @@ export function AccountMenu({ me, onProfile, onSignOut }: AccountMenuProps) {
           <div
             ref={popRef}
             role="menu"
-            aria-label="Account"
+            aria-label={t('account.menuAria')}
             className="fixed z-300 [box-sizing:border-box] flex flex-col bg-surface border border-border-strong border-t-2 border-t-volt [box-shadow:0_16px_40px_rgba(0,0,0,0.35)] animate-[modal-in_0.12s_ease-out]"
             style={style}
             onKeyDown={onKey}
@@ -80,7 +82,7 @@ export function AccountMenu({ me, onProfile, onSignOut }: AccountMenuProps) {
             </div>
             <div className="p-1">
               <button type="button" role="menuitem" className={ITEM} onClick={() => run(onProfile)}>
-                <UserRound size={13} /> PROFILE
+                <UserRound size={13} /> {t('account.profile')}
               </button>
               <button
                 type="button"
@@ -88,7 +90,7 @@ export function AccountMenu({ me, onProfile, onSignOut }: AccountMenuProps) {
                 className={`${ITEM} hover:[&_svg]:text-vermilion focus-visible:[&_svg]:text-vermilion`}
                 onClick={() => run(onSignOut)}
               >
-                <LogOut size={13} /> SIGN OUT
+                <LogOut size={13} /> {t('account.signOut')}
               </button>
             </div>
           </div>,
