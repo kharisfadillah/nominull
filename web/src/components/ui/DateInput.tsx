@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { CalendarDays, ChevronLeft, ChevronRight } from 'lucide-react';
+import { useI18n } from '../../i18n';
 import { usePopover } from './usePopover';
 
 interface DateInputProps {
@@ -14,8 +15,17 @@ interface DateInputProps {
   max?: string;
 }
 
-const MONTHS = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'];
-const DOW = ['MO', 'TU', 'WE', 'TH', 'FR', 'SA', 'SU'];
+const MONTHS_EN = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'];
+const MONTHS_ID = ['JAN', 'FEB', 'MAR', 'APR', 'MEI', 'JUN', 'JUL', 'AGU', 'SEP', 'OKT', 'NOV', 'DES'];
+const DOW_KEYS = [
+  'date.dow.0',
+  'date.dow.1',
+  'date.dow.2',
+  'date.dow.3',
+  'date.dow.4',
+  'date.dow.5',
+  'date.dow.6',
+] as const;
 
 const pad = (n: number) => String(n).padStart(2, '0');
 const iso = (y: number, m: number, d: number) => `${y}-${pad(m + 1)}-${pad(d)}`;
@@ -31,6 +41,8 @@ function todayIso() {
 }
 
 export function DateInput({ value, onChange, className = '', disabled, min, max }: DateInputProps) {
+  const { locale, t } = useI18n();
+  const months = locale === 'ID' ? MONTHS_ID : MONTHS_EN;
   const { open, setOpen, close, style, triggerRef, popRef } = usePopover(264, 330);
   const sel = parse(value);
   const today = todayIso();
@@ -82,7 +94,7 @@ export function DateInput({ value, onChange, className = '', disabled, min, max 
         onClick={() => setOpen((v) => !v)}
       >
         <span className={sel ? '' : 'date-placeholder'}>
-          {sel ? `${pad(sel.d)} ${MONTHS[sel.m]} ${sel.y}` : 'PICK A DATE'}
+          {sel ? `${pad(sel.d)} ${months[sel.m]} ${sel.y}` : t('date.pick')}
         </span>
         <CalendarDays size={14} />
       </button>
@@ -92,7 +104,7 @@ export function DateInput({ value, onChange, className = '', disabled, min, max 
             ref={popRef}
             className="fixed z-300 [box-sizing:border-box] flex flex-col bg-surface border border-border-strong border-t-2 border-t-volt [box-shadow:0_16px_40px_rgba(0,0,0,0.35)] animate-[modal-in_0.12s_ease-out] p-2.5 overflow-y-auto"
             role="dialog"
-            aria-label="Choose date"
+            aria-label={t('date.choose')}
             style={style}
             onMouseDown={(e) => e.stopPropagation()}
             onClick={(e) => e.stopPropagation()}
@@ -104,20 +116,20 @@ export function DateInput({ value, onChange, className = '', disabled, min, max 
             }}
           >
             <div className="flex items-center justify-between mb-2">
-              <button type="button" className="inline-flex items-center justify-center w-7 h-7 [background:none] border border-border-strong text-ink-2 cursor-pointer hover:text-ink hover:border-volt" aria-label="Previous month" onClick={() => shift(-1)}>
+              <button type="button" className="inline-flex items-center justify-center w-7 h-7 [background:none] border border-border-strong text-ink-2 cursor-pointer hover:text-ink hover:border-volt" aria-label={t('date.prevMonth')} onClick={() => shift(-1)}>
                 <ChevronLeft size={14} />
               </button>
               <div className="font-display text-[17px] font-bold tracking-[0.06em] text-ink [&_span]:text-ink-3">
-                {MONTHS[view.m]} <span>{view.y}</span>
+                {months[view.m]} <span>{view.y}</span>
               </div>
-              <button type="button" className="inline-flex items-center justify-center w-7 h-7 [background:none] border border-border-strong text-ink-2 cursor-pointer hover:text-ink hover:border-volt" aria-label="Next month" onClick={() => shift(1)}>
+              <button type="button" className="inline-flex items-center justify-center w-7 h-7 [background:none] border border-border-strong text-ink-2 cursor-pointer hover:text-ink hover:border-volt" aria-label={t('date.nextMonth')} onClick={() => shift(1)}>
                 <ChevronRight size={14} />
               </button>
             </div>
             <div className="grid grid-cols-7 gap-0.5">
-              {DOW.map((d) => (
-                <div key={d} className="h-5.5 flex items-center justify-center font-mono text-[9px] tracking-[0.08em] text-ink-3">
-                  {d}
+              {DOW_KEYS.map((key) => (
+                <div key={key} className="h-5.5 flex items-center justify-center font-mono text-[9px] tracking-[0.08em] text-ink-3">
+                  {t(key)}
                 </div>
               ))}
               {cells.map((c) => (
@@ -135,9 +147,9 @@ export function DateInput({ value, onChange, className = '', disabled, min, max 
               ))}
             </div>
             <div className="flex items-center justify-between mt-2 pt-2 border-t border-t-border font-mono text-[10px] tracking-[0.06em] text-ink-3">
-              <span>{sel ? value : 'NO DATE'}</span>
+              <span>{sel ? value : t('date.noDate')}</span>
               <button type="button" className="[background:none] border-0 py-1 px-0 text-volt font-mono text-[10px] font-semibold tracking-[0.1em] cursor-pointer" disabled={blocked(today)} onClick={() => pick(today)}>
-                TODAY
+                {t('date.today')}
               </button>
             </div>
           </div>,

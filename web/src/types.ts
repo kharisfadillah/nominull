@@ -2,6 +2,8 @@ export type CurrencyCode = 'IDR' | 'USD';
 
 export type ThemeMode = 'DARK' | 'LIGHT';
 
+export type Locale = 'EN' | 'ID';
+
 
 export type MemberId = string;
 

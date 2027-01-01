@@ -14,6 +14,7 @@ import {
   Wallet,
 } from './types';
 import { ApiError, AppState, api } from './api';
+import { TranslationKey, useI18n } from './i18n';
 import { SessionContext } from './session';
 import { AuthScreen } from './components/AuthScreen';
 import { BrandMark } from './components/BrandMark';
@@ -34,47 +35,17 @@ import { NomiView, NOMI_GREETING, NomiMessage } from './components/NomiView';
 import { CURRENT_MONTH, TODAY, monthOf, withBalances } from './utils/finance';
 import { formatMoney } from './utils/format';
 
-const TAB_META: Record<NavTab, { title: string; subtitle: string }> = {
-  OVERVIEW: {
-    title: 'OVERVIEW & RUNWAY',
-    subtitle: 'REAL-TIME SAFE-TO-SPEND, BURN VELOCITY & 6-MONTH LIQUIDITY PROJECTION',
-  },
-  WALLETS: {
-    title: 'WALLETS',
-    subtitle: 'FUNDING SOURCES, RUNNING BALANCES & TRANSFERS BETWEEN WALLETS',
-  },
-  CATEGORIES: {
-    title: 'CATEGORIES',
-    subtitle: 'INCOME & EXPENSE CATEGORIES, SUB-CATEGORIES AND MARKER COLORS',
-  },
-  BUDGETS: {
-    title: 'BUDGETS',
-    subtitle: 'INCOME TARGETS & SPENDING CAPS PER CATEGORY, TRACKED AGAINST ACTUALS',
-  },
-  REPORTS: {
-    title: 'REPORTS',
-    subtitle: 'CASH FLOW TREND, CATEGORY DISTRIBUTION & PLAN VS ACTUAL VARIANCE',
-  },
-  NOMI: {
-    title: 'NOMIMIN',
-    subtitle: 'NATURAL LANGUAGE QUERIES, QUICK INPUT VIA CHAT & EARLY WARNINGS',
-  },
-  LEDGER: {
-    title: 'TRANSACTIONS LEDGER',
-    subtitle: 'UNIFIED INFLOW & OUTFLOW RECORD ACROSS ALL WALLETS',
-  },
-  RECURRING: {
-    title: 'RECURRING CASHFLOW',
-    subtitle: 'AUTOMATED MONTHLY INFLOWS, FIXED OBLIGATIONS & 31-DAY SCHEDULE',
-  },
-  PLANNED: {
-    title: 'PLANNED EXPENSES',
-    subtitle: 'NON-ROUTINE COMMITMENTS, SINKING ALLOCATIONS & DIRECT LEDGER EXECUTION',
-  },
-  FAMILY: {
-    title: 'FAMILY SPLIT & VAULTS',
-    subtitle: 'PROPORTIONAL HOUSEHOLD SETTLEMENT, EMERGENCY RUNWAY & OPERATING ACCOUNTS',
-  },
+const TAB_META: Record<NavTab, { titleKey: TranslationKey; subtitleKey: TranslationKey }> = {
+  OVERVIEW: { titleKey: 'tab.OVERVIEW.title', subtitleKey: 'tab.OVERVIEW.subtitle' },
+  WALLETS: { titleKey: 'tab.WALLETS.title', subtitleKey: 'tab.WALLETS.subtitle' },
+  CATEGORIES: { titleKey: 'tab.CATEGORIES.title', subtitleKey: 'tab.CATEGORIES.subtitle' },
+  BUDGETS: { titleKey: 'tab.BUDGETS.title', subtitleKey: 'tab.BUDGETS.subtitle' },
+  REPORTS: { titleKey: 'tab.REPORTS.title', subtitleKey: 'tab.REPORTS.subtitle' },
+  NOMI: { titleKey: 'tab.NOMI.title', subtitleKey: 'tab.NOMI.subtitle' },
+  LEDGER: { titleKey: 'tab.LEDGER.title', subtitleKey: 'tab.LEDGER.subtitle' },
+  RECURRING: { titleKey: 'tab.RECURRING.title', subtitleKey: 'tab.RECURRING.subtitle' },
+  PLANNED: { titleKey: 'tab.PLANNED.title', subtitleKey: 'tab.PLANNED.subtitle' },
+  FAMILY: { titleKey: 'tab.FAMILY.title', subtitleKey: 'tab.FAMILY.subtitle' },
 };
 
 function useTheme(): [ThemeMode, React.Dispatch<React.SetStateAction<ThemeMode>>] {
@@ -97,6 +68,7 @@ type Boot =
 
 export const App: React.FC = () => {
   const [theme, setTheme] = useTheme();
+  const { t } = useI18n();
   const [boot, setBoot] = useState<Boot>({ status: 'LOADING' });
 
   const load = useCallback(async () => {
@@ -104,9 +76,9 @@ export const App: React.FC = () => {
       setBoot({ status: 'READY', state: await api.state() });
     } catch (e) {
       if (e instanceof ApiError && e.status === 401) setBoot({ status: 'SIGNED_OUT' });
-      else setBoot({ status: 'ERROR', message: e instanceof Error ? e.message : 'UNEXPECTED ERROR' });
+      else setBoot({ status: 'ERROR', message: e instanceof Error ? e.message : t('common.unexpectedError') });
     }
-  }, []);
+  }, [t]);
 
   useEffect(() => {
     void load();
@@ -119,12 +91,12 @@ export const App: React.FC = () => {
       <div className="min-h-dvh flex items-center justify-center py-6 px-4 flex-col gap-4 text-[11px] tracking-[0.12em]">
         <BrandMark size={44} />
         {boot.status === 'LOADING' ? (
-          <span className="font-mono tabular-nums text-ink-3">LOADING LEDGER…</span>
+          <span className="font-mono tabular-nums text-ink-3">{t('common.loadingLedger')}</span>
         ) : (
           <>
             <span className="font-mono tabular-nums text-vermilion">{boot.message}</span>
             <button type="button" className="btn btn-ghost" onClick={() => void load()}>
-              RETRY
+              {t('common.retry')}
             </button>
           </>
         )}
@@ -150,6 +122,7 @@ interface WorkspaceProps {
 }
 
 const Workspace: React.FC<WorkspaceProps> = ({ initial, theme, setTheme, onSignedOut }) => {
+  const { locale, setLocale, t } = useI18n();
   const [activeTab, setActiveTab] = useState<NavTab>('OVERVIEW');
   const currency: CurrencyCode = 'IDR';
 
@@ -235,9 +208,9 @@ const Workspace: React.FC<WorkspaceProps> = ({ initial, theme, setTheme, onSigne
     } catch (e) {
       if (e instanceof ApiError && e.status === 401) {
         onSignedOut();
-        return 'SESSION EXPIRED';
+        return t('common.sessionExpired');
       }
-      const message = e instanceof Error ? e.message : 'UNEXPECTED ERROR';
+      const message = e instanceof Error ? e.message : t('common.unexpectedError');
       showToast(message);
       return message;
     }
@@ -262,9 +235,10 @@ const Workspace: React.FC<WorkspaceProps> = ({ initial, theme, setTheme, onSigne
       (created) => {
         setTransactions((prev) => [created, ...prev]);
         const negative = tx.type === 'EXPENSE' && before && before.balance - tx.amount < 0;
+        const typeLabel = t(tx.type === 'INCOME' ? 'common.income' : 'common.expense');
         return negative
-          ? `SAVED — WARNING: ${tx.account} IS NOW NEGATIVE`
-          : `${tx.type} COMMITTED TO LEDGER — ${tx.title.toUpperCase()}`;
+          ? t('toast.savedNegative', { wallet: tx.account })
+          : t('toast.committed', { type: typeLabel, title: tx.title.toUpperCase() });
       }
     );
   };
@@ -277,13 +251,13 @@ const Workspace: React.FC<WorkspaceProps> = ({ initial, theme, setTheme, onSigne
             await refreshAll();
             return saved;
           },
-          (saved) => `WALLET UPDATED — ${saved.name}`
+          (saved) => t('toast.walletUpdated', { name: saved.name })
         )
       : mutate(
           () => api.createWallet(wallet),
           (created) => {
             setWallets((prev) => [...prev, created]);
-            return `WALLET CREATED — ${created.name}`;
+            return t('toast.walletCreated', { name: created.name });
           }
         );
 
@@ -294,7 +268,7 @@ const Workspace: React.FC<WorkspaceProps> = ({ initial, theme, setTheme, onSigne
       () => api.archiveWallet(id, !w.archived),
       (saved) => {
         setWallets((prev) => prev.map((x) => (x.id === id ? saved : x)));
-        return 'WALLET ARCHIVE STATUS UPDATED';
+        return t('toast.walletArchiveUpdated');
       }
     );
   };
@@ -306,17 +280,21 @@ const Workspace: React.FC<WorkspaceProps> = ({ initial, theme, setTheme, onSigne
       () => api.deleteWallet(id),
       () => {
         setWallets((prev) => prev.filter((x) => x.id !== id));
-        return `WALLET DELETED — ${w.name}`;
+        return t('toast.walletDeleted', { name: w.name });
       }
     );
   };
 
-  const handleTransfer = (t: Omit<Transfer, 'id'>) =>
+  const handleTransfer = (trf: Omit<Transfer, 'id'>) =>
     mutate(
-      () => api.createTransfer(t),
+      () => api.createTransfer(trf),
       (created) => {
         setTransfers((prev) => [created, ...prev]);
-        return `TRANSFERRED ${formatMoney(t.amount, currency)} — ${t.from} → ${t.to}`;
+        return t('toast.transferred', {
+          amount: formatMoney(trf.amount, currency),
+          from: trf.from,
+          to: trf.to,
+        });
       }
     );
 
@@ -328,13 +306,13 @@ const Workspace: React.FC<WorkspaceProps> = ({ initial, theme, setTheme, onSigne
             await refreshAll();
             return saved;
           },
-          (saved) => `CATEGORY UPDATED — ${saved.name}`
+          (saved) => t('toast.categoryUpdated', { name: saved.name })
         )
       : mutate(
           () => api.createCategory(cat),
           (created) => {
             setCategories((prev) => [...prev, created]);
-            return `CATEGORY CREATED — ${created.name}`;
+            return t('toast.categoryCreated', { name: created.name });
           }
         );
 
@@ -345,7 +323,7 @@ const Workspace: React.FC<WorkspaceProps> = ({ initial, theme, setTheme, onSigne
       () => api.setCategoryActive(id, !c.active),
       (saved) => {
         setCategories((prev) => prev.map((x) => (x.id === id ? saved : x)));
-        return 'CATEGORY STATUS UPDATED';
+        return t('toast.categoryStatusUpdated');
       }
     );
   };
@@ -355,7 +333,7 @@ const Workspace: React.FC<WorkspaceProps> = ({ initial, theme, setTheme, onSigne
       () => api.saveBudget(b),
       (saved) => {
         setBudgets((prev) => [...prev.filter((x) => x.id !== saved.id), saved]);
-        return `BUDGET SAVED — ${saved.category}`;
+        return t('toast.budgetSaved', { category: saved.category });
       }
     );
   };
@@ -365,7 +343,7 @@ const Workspace: React.FC<WorkspaceProps> = ({ initial, theme, setTheme, onSigne
       () => api.deleteBudget(id),
       () => {
         setBudgets((prev) => prev.filter((b) => b.id !== id));
-        return 'BUDGET REMOVED';
+        return t('toast.budgetRemoved');
       }
     );
   };
@@ -375,7 +353,9 @@ const Workspace: React.FC<WorkspaceProps> = ({ initial, theme, setTheme, onSigne
       () => api.copyBudgets(month),
       (created) => {
         setBudgets((prev) => [...prev, ...created]);
-        return created.length ? `${created.length} BUDGETS COPIED FROM PREVIOUS MONTH` : 'NOTHING NEW TO COPY';
+        return created.length
+          ? t('toast.budgetsCopied', { count: created.length })
+          : t('toast.nothingToCopy');
       }
     );
   };
@@ -384,8 +364,8 @@ const Workspace: React.FC<WorkspaceProps> = ({ initial, theme, setTheme, onSigne
     void mutate(
       () => api.deleteTransaction(id),
       () => {
-        setTransactions((prev) => prev.filter((t) => t.id !== id));
-        return 'ENTRY REMOVED FROM LEDGER';
+        setTransactions((prev) => prev.filter((tx) => tx.id !== id));
+        return t('toast.entryRemoved');
       }
     );
   };
@@ -397,7 +377,7 @@ const Workspace: React.FC<WorkspaceProps> = ({ initial, theme, setTheme, onSigne
       () => api.setRecurringActive(id, !r.active),
       (saved) => {
         setRecurring((prev) => prev.map((x) => (x.id === id ? saved : x)));
-        return 'RECURRING RULE STATUS UPDATED';
+        return t('toast.recurringStatusUpdated');
       }
     );
   };
@@ -407,7 +387,7 @@ const Workspace: React.FC<WorkspaceProps> = ({ initial, theme, setTheme, onSigne
       () => api.logRecurring(item.id, TODAY),
       (created) => {
         setTransactions((prev) => [created, ...prev]);
-        return `POSTED TO LEDGER — ${item.title.toUpperCase()}`;
+        return t('toast.recurringPosted', { title: item.title.toUpperCase() });
       }
     );
   };
@@ -417,7 +397,8 @@ const Workspace: React.FC<WorkspaceProps> = ({ initial, theme, setTheme, onSigne
       () => api.createRecurring(item),
       (created) => {
         setRecurring((prev) => [created, ...prev]);
-        return `RECURRING ${created.type} RULE CREATED`;
+        const typeLabel = t(created.type === 'INCOME' ? 'common.income' : 'common.expense');
+        return t('toast.recurringCreated', { type: typeLabel });
       }
     );
   };
@@ -427,7 +408,7 @@ const Workspace: React.FC<WorkspaceProps> = ({ initial, theme, setTheme, onSigne
       () => api.allocatePlanned(id, deltaIDR),
       (saved) => {
         setPlanned((prev) => prev.map((p) => (p.id === id ? saved : p)));
-        return 'ALLOCATION ADDED TO PLANNED EXPENSE';
+        return t('toast.allocationAdded');
       }
     );
   };
@@ -435,7 +416,7 @@ const Workspace: React.FC<WorkspaceProps> = ({ initial, theme, setTheme, onSigne
   const handleExecutePlan = (plan: PlannedExpense) => {
     const account = activeWallets[0]?.name;
     if (!account) {
-      showToast('CREATE A WALLET FIRST');
+      showToast(t('toast.createWalletFirst'));
       return;
     }
     void mutate(
@@ -443,7 +424,7 @@ const Workspace: React.FC<WorkspaceProps> = ({ initial, theme, setTheme, onSigne
       (result) => {
         setPlanned((prev) => prev.map((p) => (p.id === plan.id ? result.planned : p)));
         setTransactions((prev) => [result.transaction, ...prev]);
-        return `PLAN EXECUTED & LOGGED — ${plan.title.toUpperCase()}`;
+        return t('toast.planExecuted', { title: plan.title.toUpperCase() });
       }
     );
   };
@@ -453,7 +434,7 @@ const Workspace: React.FC<WorkspaceProps> = ({ initial, theme, setTheme, onSigne
       () => api.createPlanned(item),
       (created) => {
         setPlanned((prev) => [created, ...prev]);
-        return `PLANNED EXPENSE ADDED — ${created.title.toUpperCase()}`;
+        return t('toast.planAdded', { title: created.title.toUpperCase() });
       }
     );
   };
@@ -463,7 +444,7 @@ const Workspace: React.FC<WorkspaceProps> = ({ initial, theme, setTheme, onSigne
       () => api.depositVault(vaultId, deltaIDR),
       (saved) => {
         setVaults((prev) => prev.map((v) => (v.id === vaultId ? saved : v)));
-        return 'VAULT RESERVE TOPPED UP';
+        return t('toast.vaultToppedUp');
       }
     );
   };
@@ -473,7 +454,7 @@ const Workspace: React.FC<WorkspaceProps> = ({ initial, theme, setTheme, onSigne
       () => api.createVault(v),
       (created) => {
         setVaults((prev) => [...prev, created]);
-        return `VAULT CREATED — ${created.name}`;
+        return t('toast.vaultCreated', { name: created.name });
       }
     );
 
@@ -502,28 +483,36 @@ const Workspace: React.FC<WorkspaceProps> = ({ initial, theme, setTheme, onSigne
       <div className="flex flex-col min-w-0">
         <header className="topbar sticky top-0 z-15 flex items-center justify-between gap-4 py-3.5 px-7 bg-topbar-bg backdrop-blur-[8px] border-b border-b-border mobile:py-2.5 mobile:px-4 mobile:gap-2.5 mobile:[&_.btn-label]:hidden print:hidden!">
           <div className="flex items-baseline gap-3.5 flex-wrap mobile:min-w-0">
-            <h1 className="font-display text-[30px] font-extrabold tracking-[0.04em] leading-none uppercase mobile:text-[21px]">{meta.title}</h1>
+            <h1 className="font-display text-[30px] font-extrabold tracking-[0.04em] leading-none uppercase mobile:text-[21px]">{t(meta.titleKey)}</h1>
             <span className="font-mono text-[11px] text-ink-3 tracking-[0.08em] mobile:hidden">
-              {meta.subtitle}
+              {t(meta.subtitleKey)}
             </span>
           </div>
 
           <div className="flex items-center gap-2.5 mobile:gap-1.5 mobile:shrink-0">
             <button
               type="button"
+              className="btn btn-ghost hidden mobile:inline-flex font-mono"
+              onClick={() => setLocale(locale === 'EN' ? 'ID' : 'EN')}
+              title={t('nav.switchLangTitle')}
+            >
+              {locale}
+            </button>
+            <button
+              type="button"
               className="btn btn-ghost hidden mobile:inline-flex"
-              onClick={() => setTheme((t) => (t === 'DARK' ? 'LIGHT' : 'DARK'))}
-              title="Switch light / dark theme"
+              onClick={() => setTheme((prev) => (prev === 'DARK' ? 'LIGHT' : 'DARK'))}
+              title={t('nav.switchThemeTitle')}
             >
               {theme === 'DARK' ? <Sun size={13} /> : <Moon size={13} />}
-              <span className="btn-label">{theme === 'DARK' ? 'LIGHT' : 'DARK'}</span>
+              <span className="btn-label">{theme === 'DARK' ? t('nav.light') : t('nav.dark')}</span>
             </button>
             <button
               type="button"
               className="btn btn-primary mobile:hidden"
               onClick={() => setTxModalOpen(true)}
             >
-              <Plus size={14} /> NEW ENTRY <span className="opacity-65 mobile:hidden">[N]</span>
+              <Plus size={14} /> {t('nav.newEntry')} <span className="opacity-65 mobile:hidden">[N]</span>
             </button>
             <AccountMenu me={me} onProfile={() => setProfileOpen(true)} onSignOut={() => setSignOutOpen(true)} />
           </div>
@@ -599,6 +588,7 @@ const Workspace: React.FC<WorkspaceProps> = ({ initial, theme, setTheme, onSigne
               categories={categories}
               budgets={budgets}
               currency={currency}
+              locale={locale}
               onConfirm={handleAddTransaction}
               messages={nomiMessages}
               setMessages={setNomiMessages}
@@ -660,6 +650,7 @@ const Workspace: React.FC<WorkspaceProps> = ({ initial, theme, setTheme, onSigne
               categories={categories}
               budgets={budgets}
               currency={currency}
+              locale={locale}
               onConfirm={handleAddTransaction}
               messages={nomiMessages}
               setMessages={setNomiMessages}
@@ -669,7 +660,7 @@ const Workspace: React.FC<WorkspaceProps> = ({ initial, theme, setTheme, onSigne
           <button
             type="button"
             className={`inline-flex items-center gap-2 h-11 py-0 px-3.5 bg-volt text-volt-ink border border-volt font-mono text-[11px] font-bold tracking-[0.1em] cursor-pointer [box-shadow:0_10px_28px_rgba(0,0,0,0.35)] [transition:background_0.14s] hover:bg-volt-hover [&.open]:bg-surface [&.open]:text-ink [&.open]:border-border-strong mobile:w-11 mobile:p-0 mobile:justify-center ${nomiOpen ? 'open' : ''}`}
-            aria-label={nomiOpen ? 'Close Nomimin' : 'Ask Nomimin'}
+            aria-label={nomiOpen ? t('nomi.closeAria') : t('nomi.askAria')}
             aria-expanded={nomiOpen}
             onClick={() => setNomiOpen((v) => !v)}
           >
@@ -713,14 +704,14 @@ const Workspace: React.FC<WorkspaceProps> = ({ initial, theme, setTheme, onSigne
               <div className="drawer-head">
                 <div>
                   <div className="font-mono tabular-nums text-vermilion" style={{ fontSize: 10, letterSpacing: '0.14em' }}>
-                    SESSION // {me.email.toUpperCase()}
+                    {t('account.sessionTag', { email: me.email.toUpperCase() })}
                   </div>
                   <div
                     id="signout-title"
                     className="font-display uppercase tracking-[0.03em]"
                     style={{ fontSize: 24, fontWeight: 800 }}
                   >
-                    SIGN OUT?
+                    {t('account.signOutTitle')}
                   </div>
                 </div>
                 <button
@@ -728,23 +719,23 @@ const Workspace: React.FC<WorkspaceProps> = ({ initial, theme, setTheme, onSigne
                   className="btn btn-ghost btn-sm"
                   onClick={() => setSignOutOpen(false)}
                   disabled={signingOut}
-                  aria-label="Close"
+                  aria-label={t('common.close')}
                 >
                   <X size={14} />
                 </button>
               </div>
               <div className="drawer-body">
                 <p className="font-mono tabular-nums text-ink-2" style={{ fontSize: 12, lineHeight: 1.6 }}>
-                  You will need your email and password to sign in again on this device.
+                  {t('account.signOutDesc')}
                 </p>
               </div>
             </div>
             <div className="drawer-foot">
               <button type="button" className="btn btn-ghost" onClick={() => setSignOutOpen(false)} disabled={signingOut} autoFocus>
-                CANCEL
+                {t('common.cancel')}
               </button>
               <button type="button" className="btn btn-danger" onClick={() => void handleSignOut()} disabled={signingOut}>
-                <LogOut size={13} /> {signingOut ? 'SIGNING OUT…' : 'SIGN OUT'}
+                <LogOut size={13} /> {signingOut ? t('account.signingOut') : t('account.signOut')}
               </button>
             </div>
           </div>

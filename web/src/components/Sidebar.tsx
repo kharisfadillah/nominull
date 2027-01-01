@@ -16,7 +16,8 @@ import {
   X,
   Sun,
 } from 'lucide-react';
-import { CurrencyCode, NavTab, ThemeMode } from '../types';
+import { NavTab, ThemeMode } from '../types';
+import { TranslationKey, useI18n } from '../i18n';
 import { BrandMark } from './BrandMark';
 import { CURRENT_MONTH, monthLabel } from '../utils/finance';
 import { useSession } from '../session';
@@ -29,37 +30,37 @@ interface SidebarProps {
   onNewEntry: () => void;
 }
 
-type NavItem = { id: NavTab; label: string; short: string; icon: React.ReactNode };
+type NavItem = { id: NavTab; labelKey: TranslationKey; shortKey: TranslationKey; icon: React.ReactNode };
 
-const NAV_GROUPS: { label: string; items: NavItem[] }[] = [
+const NAV_GROUPS: { labelKey: TranslationKey; items: NavItem[] }[] = [
   {
-    label: 'DAILY',
+    labelKey: 'nav.group.daily',
     items: [
-      { id: 'OVERVIEW', label: 'Overview & Runway', short: 'HOME', icon: <LayoutGrid size={15} /> },
-      { id: 'LEDGER', label: 'Transactions Ledger', short: 'LEDGER', icon: <ArrowLeftRight size={15} /> },
-      { id: 'WALLETS', label: 'Wallets', short: 'WALLETS', icon: <Wallet size={15} /> },
+      { id: 'OVERVIEW', labelKey: 'nav.overview', shortKey: 'nav.overviewShort', icon: <LayoutGrid size={15} /> },
+      { id: 'LEDGER', labelKey: 'nav.ledger', shortKey: 'nav.ledgerShort', icon: <ArrowLeftRight size={15} /> },
+      { id: 'WALLETS', labelKey: 'nav.wallets', shortKey: 'nav.walletsShort', icon: <Wallet size={15} /> },
     ],
   },
   {
-    label: 'PLANNING',
+    labelKey: 'nav.group.planning',
     items: [
-      { id: 'BUDGETS', label: 'Budgets', short: 'BUDGETS', icon: <Target size={15} /> },
-      { id: 'RECURRING', label: 'Recurring Cashflow', short: 'RECURRING', icon: <Repeat size={15} /> },
-      { id: 'PLANNED', label: 'Planned Expenses', short: 'PLANNED', icon: <CalendarClock size={15} /> },
+      { id: 'BUDGETS', labelKey: 'nav.budgets', shortKey: 'nav.budgetsShort', icon: <Target size={15} /> },
+      { id: 'RECURRING', labelKey: 'nav.recurring', shortKey: 'nav.recurringShort', icon: <Repeat size={15} /> },
+      { id: 'PLANNED', labelKey: 'nav.planned', shortKey: 'nav.plannedShort', icon: <CalendarClock size={15} /> },
     ],
   },
   {
-    label: 'INSIGHT',
+    labelKey: 'nav.group.insight',
     items: [
-      { id: 'REPORTS', label: 'Reports', short: 'REPORTS', icon: <ChartColumn size={15} /> },
-      { id: 'NOMI', label: 'Nomimin', short: 'NOMIMIN', icon: <Sparkles size={15} /> },
+      { id: 'REPORTS', labelKey: 'nav.reports', shortKey: 'nav.reportsShort', icon: <ChartColumn size={15} /> },
+      { id: 'NOMI', labelKey: 'nav.nomi', shortKey: 'nav.nomiShort', icon: <Sparkles size={15} /> },
     ],
   },
   {
-    label: 'SETUP',
+    labelKey: 'nav.group.setup',
     items: [
-      { id: 'CATEGORIES', label: 'Categories', short: 'CATEGORIES', icon: <Tags size={15} /> },
-      { id: 'FAMILY', label: 'Family Split & Vaults', short: 'FAMILY', icon: <Users size={15} /> },
+      { id: 'CATEGORIES', labelKey: 'nav.categories', shortKey: 'nav.categoriesShort', icon: <Tags size={15} /> },
+      { id: 'FAMILY', labelKey: 'nav.family', shortKey: 'nav.familyShort', icon: <Users size={15} /> },
     ],
   },
 ];
@@ -76,6 +77,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
   onNewEntry,
 }) => {
   const { members } = useSession();
+  const { locale, setLocale, t } = useI18n();
   const [moreOpen, setMoreOpen] = useState(false);
   const inMore = !MOBILE_PRIMARY.includes(activeTab);
   const go = (id: NavTab) => {
@@ -92,7 +94,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
         onClick={() => go(id)}
       >
         {item.icon}
-        <span>{item.short}</span>
+        <span>{t(item.shortKey)}</span>
       </button>
     );
   };
@@ -114,8 +116,8 @@ export const Sidebar: React.FC<SidebarProps> = ({
 
           <nav className="flex flex-col gap-2 mt-3">
             {NAV_GROUPS.map((group) => (
-              <div key={group.label} className="flex flex-col gap-0.5">
-                <div className="font-mono text-[9px] tracking-[0.16em] text-ink-3 pt-0 px-2.5 pb-0.75 flex items-center gap-2 after:content-[''] after:flex-1 after:h-px after:bg-border mobile:[.more-group_&]:pt-0 mobile:[.more-group_&]:px-0 mobile:[.more-group_&]:pb-1.5">{group.label}</div>
+              <div key={group.labelKey} className="flex flex-col gap-0.5">
+                <div className="font-mono text-[9px] tracking-[0.16em] text-ink-3 pt-0 px-2.5 pb-0.75 flex items-center gap-2 after:content-[''] after:flex-1 after:h-px after:bg-border mobile:[.more-group_&]:pt-0 mobile:[.more-group_&]:px-0 mobile:[.more-group_&]:pb-1.5">{t(group.labelKey)}</div>
                 {group.items.map((item) => (
                   <button
                     key={item.id}
@@ -124,7 +126,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                     onClick={() => onSelectTab(item.id)}
                   >
                     {item.icon}
-                    <span>{item.label}</span>
+                    <span>{t(item.labelKey)}</span>
                   </button>
                 ))}
               </div>
@@ -135,10 +137,33 @@ export const Sidebar: React.FC<SidebarProps> = ({
         <div className="border-t border-t-border pt-3.5 flex flex-col gap-2.5 mt-3">
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
             <span className="font-mono tabular-nums" style={{ fontSize: 10, color: 'var(--ink-3)', letterSpacing: '0.1em' }}>
-              THEME
+              {t('nav.language')}
+            </span>
+          </div>
+          <div className="grid grid-cols-[1fr_1fr] border border-border bg-surface">
+            <button
+              type="button"
+              className={`py-1.75 px-0 font-mono text-[11px] font-semibold bg-transparent border-0 text-ink-2 cursor-pointer [transition:background_0.15s,color_0.15s] [&.active]:bg-surface-3 [&.active]:text-volt ${locale === 'EN' ? 'active' : ''}`}
+              onClick={() => setLocale('EN')}
+              aria-pressed={locale === 'EN'}
+            >
+              EN
+            </button>
+            <button
+              type="button"
+              className={`py-1.75 px-0 font-mono text-[11px] font-semibold bg-transparent border-0 text-ink-2 cursor-pointer [transition:background_0.15s,color_0.15s] [&.active]:bg-surface-3 [&.active]:text-volt ${locale === 'ID' ? 'active' : ''}`}
+              onClick={() => setLocale('ID')}
+              aria-pressed={locale === 'ID'}
+            >
+              ID
+            </button>
+          </div>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+            <span className="font-mono tabular-nums" style={{ fontSize: 10, color: 'var(--ink-3)', letterSpacing: '0.1em' }}>
+              {t('nav.theme')}
             </span>
             <span className="font-mono tabular-nums" style={{ fontSize: 10, color: 'var(--ink-3)' }}>
-              {monthLabel(CURRENT_MONTH)}
+              {monthLabel(CURRENT_MONTH, locale)}
             </span>
           </div>
           <div className="grid grid-cols-[1fr_1fr] border border-border bg-surface">
@@ -148,7 +173,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
               style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: 5 }}
               onClick={() => onSelectTheme('DARK')}
             >
-              <Moon size={11} /> DARK
+              <Moon size={11} /> {t('nav.dark')}
             </button>
             <button
               type="button"
@@ -156,7 +181,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
               style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: 5 }}
               onClick={() => onSelectTheme('LIGHT')}
             >
-              <Sun size={11} /> LIGHT
+              <Sun size={11} /> {t('nav.light')}
             </button>
           </div>
           <div
@@ -169,7 +194,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
             }}
           >
             <span>{members.filter((m) => !m.joint).map((m) => m.name).join(' + ')}</span>
-            <span className="text-volt">LIVE</span>
+            <span className="text-volt">{t('nav.live')}</span>
           </div>
         </div>
       </aside>
@@ -177,16 +202,16 @@ export const Sidebar: React.FC<SidebarProps> = ({
       {/* Mobile: 5 fixed slots, the rest lives in the More sheet */}
       {moreOpen && (
         <div className="hidden mobile:block mobile:fixed mobile:inset-0 mobile:z-39 mobile:bg-backdrop" onClick={() => setMoreOpen(false)}>
-          <div className="mobile:absolute mobile:left-0 mobile:right-0 mobile:bottom-13 mobile:max-h-[calc(100vh_-_120px)] mobile:overflow-y-auto mobile:pt-3.5 mobile:px-3.5 mobile:pb-4.5 mobile:bg-surface mobile:border-t-2 mobile:border-t-volt mobile:flex mobile:flex-col mobile:gap-3.5" role="dialog" aria-label="All modules" onClick={(e) => e.stopPropagation()}>
+          <div className="mobile:absolute mobile:left-0 mobile:right-0 mobile:bottom-13 mobile:max-h-[calc(100vh_-_120px)] mobile:overflow-y-auto mobile:pt-3.5 mobile:px-3.5 mobile:pb-4.5 mobile:bg-surface mobile:border-t-2 mobile:border-t-volt mobile:flex mobile:flex-col mobile:gap-3.5" role="dialog" aria-label={t('nav.allModules')} onClick={(e) => e.stopPropagation()}>
             <div className="mobile:flex mobile:justify-between mobile:items-center mobile:text-[20px] mobile:font-extrabold mobile:tracking-[0.04em]">
-              <span className="font-display uppercase tracking-[0.03em]">ALL MODULES</span>
-              <button type="button" className="btn btn-ghost btn-sm" aria-label="Close" onClick={() => setMoreOpen(false)}>
+              <span className="font-display uppercase tracking-[0.03em]">{t('nav.allModules')}</span>
+              <button type="button" className="btn btn-ghost btn-sm" aria-label={t('common.close')} onClick={() => setMoreOpen(false)}>
                 <X size={13} />
               </button>
             </div>
             {NAV_GROUPS.map((group) => (
-              <div key={group.label} className="more-group">
-                <div className="font-mono text-[9px] tracking-[0.16em] text-ink-3 pt-0 px-2.5 pb-0.75 flex items-center gap-2 after:content-[''] after:flex-1 after:h-px after:bg-border mobile:[.more-group_&]:pt-0 mobile:[.more-group_&]:px-0 mobile:[.more-group_&]:pb-1.5">{group.label}</div>
+              <div key={group.labelKey} className="more-group">
+                <div className="font-mono text-[9px] tracking-[0.16em] text-ink-3 pt-0 px-2.5 pb-0.75 flex items-center gap-2 after:content-[''] after:flex-1 after:h-px after:bg-border mobile:[.more-group_&]:pt-0 mobile:[.more-group_&]:px-0 mobile:[.more-group_&]:pb-1.5">{t(group.labelKey)}</div>
                 <div className="mobile:grid mobile:grid-cols-[1fr_1fr] mobile:gap-1.5">
                   {group.items.map((item) => (
                     <button
@@ -196,12 +221,33 @@ export const Sidebar: React.FC<SidebarProps> = ({
                       onClick={() => go(item.id)}
                     >
                       {item.icon}
-                      <span>{item.label}</span>
+                      <span>{t(item.labelKey)}</span>
                     </button>
                   ))}
                 </div>
               </div>
             ))}
+            <div className="pt-2 border-t border-t-border flex items-center justify-between gap-3">
+              <span className="font-mono text-[10px] tracking-[0.12em] text-ink-3">{t('nav.language')}</span>
+              <div className="grid grid-cols-[1fr_1fr] border border-border bg-surface-2 w-[120px]">
+                <button
+                  type="button"
+                  className={`py-1.5 px-0 font-mono text-[11px] font-semibold bg-transparent border-0 text-ink-2 cursor-pointer [&.active]:bg-surface-3 [&.active]:text-volt ${locale === 'EN' ? 'active' : ''}`}
+                  onClick={() => setLocale('EN')}
+                  aria-pressed={locale === 'EN'}
+                >
+                  EN
+                </button>
+                <button
+                  type="button"
+                  className={`py-1.5 px-0 font-mono text-[11px] font-semibold bg-transparent border-0 text-ink-2 cursor-pointer [&.active]:bg-surface-3 [&.active]:text-volt ${locale === 'ID' ? 'active' : ''}`}
+                  onClick={() => setLocale('ID')}
+                  aria-pressed={locale === 'ID'}
+                >
+                  ID
+                </button>
+              </div>
+            </div>
           </div>
         </div>
       )}
@@ -212,7 +258,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
         <button
           type="button"
           className="mobile-nav-add"
-          aria-label="New entry"
+          aria-label={t('nav.newEntryAria')}
           onClick={() => {
             setMoreOpen(false);
             onNewEntry();
@@ -230,7 +276,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
           onClick={() => setMoreOpen((v) => !v)}
         >
           <Ellipsis size={15} />
-          <span>{inMore && !moreOpen ? mobileItem(activeTab).short : 'MORE'}</span>
+          <span>{inMore && !moreOpen ? t(mobileItem(activeTab).shortKey) : t('nav.more')}</span>
         </button>
       </nav>
     </>

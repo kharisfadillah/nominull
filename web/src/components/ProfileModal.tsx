@@ -1,6 +1,7 @@
 import React, { useRef, useState } from 'react';
 import { Camera, Trash2, X } from 'lucide-react';
 import { ApiError, api } from '../api';
+import { useI18n } from '../i18n';
 import { Session } from '../session';
 
 type Me = Session['me'];
@@ -55,6 +56,7 @@ interface ProfileModalProps {
 const errorText = (e: unknown) => (e instanceof ApiError || e instanceof Error ? e.message : 'UNEXPECTED ERROR');
 
 export const ProfileModal: React.FC<ProfileModalProps> = ({ me, onClose, onSaved }) => {
+  const { t } = useI18n();
   const fileRef = useRef<HTMLInputElement>(null);
   const [name, setName] = useState(me.name);
   const [avatar, setAvatar] = useState(me.avatar);
@@ -77,7 +79,7 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({ me, onClose, onSaved
     try {
       setAvatar(await toAvatar(file));
     } catch {
-      setProfileError('THAT FILE COULD NOT BE READ AS AN IMAGE');
+      setProfileError(t('profile.invalidImage'));
     }
   };
 
@@ -89,7 +91,7 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({ me, onClose, onSaved
       const patch: { name?: string; avatar?: string | null } = {};
       if (name.trim() !== me.name) patch.name = name.trim();
       if (avatar !== me.avatar) patch.avatar = avatar;
-      onSaved(await api.updateProfile(patch), 'PROFILE UPDATED');
+      onSaved(await api.updateProfile(patch), t('profile.updated'));
       if (!current && !next && !confirm) onClose();
     } catch (err) {
       setProfileError(errorText(err));
@@ -101,7 +103,7 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({ me, onClose, onSaved
   const savePassword = async (e: React.FormEvent) => {
     e.preventDefault();
     if (next !== confirm) {
-      setPasswordError('NEW PASSWORD AND CONFIRMATION DO NOT MATCH');
+      setPasswordError(t('profile.passwordMismatch'));
       return;
     }
     setPasswordError('');
@@ -111,7 +113,7 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({ me, onClose, onSaved
       setCurrent('');
       setNext('');
       setConfirm('');
-      onSaved({ name: me.name, avatar: me.avatar }, 'PASSWORD CHANGED');
+      onSaved({ name: me.name, avatar: me.avatar }, t('profile.passwordChanged'));
       if (!dirty) onClose();
     } catch (err) {
       setPasswordError(errorText(err));
@@ -122,18 +124,18 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({ me, onClose, onSaved
 
   return (
     <div className="modal-backdrop" onClick={onClose}>
-      <div className="drawer" role="dialog" aria-modal="true" aria-label="Profile" onClick={(e) => e.stopPropagation()}>
+      <div className="drawer" role="dialog" aria-modal="true" aria-label={t('profile.aria')} onClick={(e) => e.stopPropagation()}>
         <div>
           <div className="drawer-head">
             <div>
               <div className="font-mono tabular-nums text-volt" style={{ fontSize: 10, letterSpacing: '0.14em' }}>
-                ACCOUNT // {me.member}
+                {t('profile.headerTag', { member: me.member })}
               </div>
               <div className="font-display uppercase tracking-[0.03em]" style={{ fontSize: 24, fontWeight: 800 }}>
-                PROFILE
+                {t('profile.title')}
               </div>
             </div>
-            <button type="button" className="btn btn-ghost btn-sm" onClick={onClose} aria-label="Close">
+            <button type="button" className="btn btn-ghost btn-sm" onClick={onClose} aria-label={t('common.close')}>
               <X size={14} />
             </button>
           </div>
@@ -145,18 +147,18 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({ me, onClose, onSaved
                 <div className="flex flex-wrap gap-2">
                   <input ref={fileRef} type="file" accept="image/*" hidden onChange={(e) => void pickPhoto(e)} />
                   <button type="button" className="btn btn-ghost btn-sm" onClick={() => fileRef.current?.click()}>
-                    <Camera size={13} /> {avatar ? 'CHANGE PHOTO' : 'UPLOAD PHOTO'}
+                    <Camera size={13} /> {avatar ? t('profile.changePhoto') : t('profile.uploadPhoto')}
                   </button>
                   {avatar && (
                     <button type="button" className="btn btn-ghost btn-sm" onClick={() => setAvatar(null)}>
-                      <Trash2 size={13} /> REMOVE
+                      <Trash2 size={13} /> {t('profile.remove')}
                     </button>
                   )}
                 </div>
               </div>
               <div className="field">
                 <label className="field-label" htmlFor="profile-name">
-                  NAME
+                  {t('profile.name')}
                 </label>
                 <input
                   id="profile-name"
@@ -169,23 +171,23 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({ me, onClose, onSaved
               </div>
               <div className="field">
                 <label className="field-label" htmlFor="profile-email">
-                  EMAIL
+                  {t('profile.email')}
                 </label>
                 <input id="profile-email" className="input input-mono" value={me.email} disabled />
               </div>
               {profileError && <div className="notice notice-vermilion font-mono tabular-nums">{profileError}</div>}
               <button type="submit" className="btn btn-primary self-start" disabled={!dirty || savingProfile || !name.trim()}>
-                {savingProfile ? 'SAVING…' : 'SAVE PROFILE'}
+                {savingProfile ? t('common.saving') : t('profile.saveProfile')}
               </button>
             </form>
 
             <form onSubmit={savePassword} className="flex flex-col gap-4 pt-5 border-t border-t-border">
               <div className="font-mono tabular-nums text-ink-3" style={{ fontSize: 10, letterSpacing: '0.14em' }}>
-                CHANGE PASSWORD
+                {t('profile.changePassword')}
               </div>
               <div className="field">
                 <label className="field-label" htmlFor="profile-current">
-                  CURRENT PASSWORD
+                  {t('profile.currentPassword')}
                 </label>
                 <input
                   id="profile-current"
@@ -200,7 +202,7 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({ me, onClose, onSaved
               <div className="field-row">
                 <div className="field">
                   <label className="field-label" htmlFor="profile-new">
-                    NEW PASSWORD
+                    {t('profile.newPassword')}
                   </label>
                   <input
                     id="profile-new"
@@ -215,7 +217,7 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({ me, onClose, onSaved
                 </div>
                 <div className="field">
                   <label className="field-label" htmlFor="profile-confirm">
-                    CONFIRM NEW
+                    {t('profile.confirmNew')}
                   </label>
                   <input
                     id="profile-confirm"
@@ -231,7 +233,7 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({ me, onClose, onSaved
               </div>
               {passwordError && <div className="notice notice-vermilion font-mono tabular-nums">{passwordError}</div>}
               <button type="submit" className="btn btn-ghost self-start" disabled={savingPassword}>
-                {savingPassword ? 'SAVING…' : 'CHANGE PASSWORD'}
+                {savingPassword ? t('common.saving') : t('profile.changePassword')}
               </button>
             </form>
           </div>

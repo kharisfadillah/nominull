@@ -10,9 +10,16 @@ import {
   X,
 } from 'lucide-react';
 import { CurrencyCode, MemberId, RecurringItem, TransactionType } from '../types';
+import { useI18n } from '../i18n';
 import { formatMoney, parseInputToIDR } from '../utils/format';
 import { CURRENT_MONTH, DAY_OF_MONTH, monthLabel } from '../utils/finance';
 import { memberLabel, useSession } from '../session';
+
+const FREQ_KEY = {
+  MONTHLY: 'recurring.freq.MONTHLY',
+  BIWEEKLY: 'recurring.freq.BIWEEKLY',
+  QUARTERLY: 'recurring.freq.QUARTERLY',
+} as const;
 
 interface RecurringViewProps {
   recurring: RecurringItem[];
@@ -35,6 +42,7 @@ export const RecurringView: React.FC<RecurringViewProps> = ({
   incomeCategories: INCOME_CATEGORIES,
   defaultAccount,
 }) => {
+  const { locale, t } = useI18n();
   const [showAdd, setShowAdd] = useState(false);
   const [newType, setNewType] = useState<TransactionType>('EXPENSE');
   const [title, setTitle] = useState('');
@@ -85,48 +93,48 @@ export const RecurringView: React.FC<RecurringViewProps> = ({
       <section className="kpi-strip">
         <div className="kpi-card">
           <div className="kpi-label">
-            <span>RECURRING INFLOW / MO</span>
+            <span>{t('recurring.inflowMo')}</span>
             <ArrowDownLeft size={14} className="text-volt" />
           </div>
           <div className="kpi-value text-volt">+{formatMoney(activeInflow, currency)}</div>
           <div className="kpi-foot">
-            <span>{inflows.filter((r) => r.active).length} ACTIVE STREAMS</span>
-            <span>FIXED BASELINE</span>
+            <span>{t('recurring.activeStreams', { count: inflows.filter((r) => r.active).length })}</span>
+            <span>{t('recurring.fixedBaseline')}</span>
           </div>
         </div>
 
         <div className="kpi-card">
           <div className="kpi-label">
-            <span>RECURRING OUTFLOW / MO</span>
+            <span>{t('recurring.outflowMo')}</span>
             <ArrowUpRight size={14} className="text-vermilion" />
           </div>
           <div className="kpi-value text-vermilion">-{formatMoney(activeOutflow, currency)}</div>
           <div className="kpi-foot">
-            <span>{outflows.filter((r) => r.active).length} ACTIVE OBLIGATIONS</span>
-            <span>FIXED BURN</span>
+            <span>{t('recurring.activeObligations', { count: outflows.filter((r) => r.active).length })}</span>
+            <span>{t('recurring.fixedBurn')}</span>
           </div>
         </div>
 
         <div className="kpi-card hero">
           <div className="kpi-label">
-            <span>STRUCTURAL SURPLUS</span>
-            <span className="chip chip-volt">MONTHLY</span>
+            <span>{t('recurring.structuralSurplus')}</span>
+            <span className="chip chip-volt">{t('recurring.monthly')}</span>
           </div>
           <div className="kpi-value">{formatMoney(netSurplus, currency)}</div>
           <div className="kpi-foot">
-            <span>AVAILABLE FOR VARIABLE + VAULTS</span>
+            <span>{t('recurring.availableFor')}</span>
           </div>
         </div>
 
         <div className="kpi-card">
           <div className="kpi-label">
-            <span>FIXED-TO-INCOME RATIO</span>
+            <span>{t('recurring.fixedRatio')}</span>
           </div>
           <div className="kpi-value">{burnRatio}%</div>
           <div className="kpi-foot">
-            <span>TARGET BENCHMARK: &lt; 55%</span>
+            <span>{t('recurring.targetBenchmark')}</span>
             <span className={burnRatio <= 55 ? 't-volt' : 't-amber'}>
-              {burnRatio <= 55 ? 'HEALTHY' : 'TIGHT'}
+              {burnRatio <= 55 ? t('recurring.healthy') : t('recurring.tight')}
             </span>
           </div>
         </div>
@@ -135,16 +143,16 @@ export const RecurringView: React.FC<RecurringViewProps> = ({
       {/* 31-Day Cashflow Timeline Strip */}
       <section className="panel corner-ticks">
         <div className="panel-header">
-          <div className="panel-title">31-DAY CASHFLOW SCHEDULE // {monthLabel(CURRENT_MONTH)}</div>
+          <div className="panel-title">{t('recurring.scheduleTitle', { month: monthLabel(CURRENT_MONTH, locale) })}</div>
           <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
             <span className="font-mono tabular-nums" style={{ fontSize: 10, display: 'flex', alignItems: 'center', gap: 5 }}>
-              <span className="cal-pip in" /> INFLOW DAY
+              <span className="cal-pip in" /> {t('recurring.inflowDay')}
             </span>
             <span className="font-mono tabular-nums" style={{ fontSize: 10, display: 'flex', alignItems: 'center', gap: 5 }}>
-              <span className="cal-pip out" /> BILL DAY
+              <span className="cal-pip out" /> {t('recurring.billDay')}
             </span>
             <button type="button" className="btn btn-primary btn-sm" onClick={() => setShowAdd(true)}>
-              <Plus size={12} /> NEW RECURRING RULE
+              <Plus size={12} /> {t('recurring.newRule')}
             </button>
           </div>
         </div>
@@ -166,7 +174,7 @@ export const RecurringView: React.FC<RecurringViewProps> = ({
                               `${d.type === 'INCOME' ? '+' : '-'}${formatMoney(d.amount, currency)} ${d.title}`
                           )
                           .join('\n')
-                      : `Day ${day}`
+                      : t('recurring.dayTooltip', { day })
                   }
                 >
                   <span className="font-mono text-[9px] text-ink-3 [.cal-day.today_&]:text-ink [.cal-day.today_&]:font-bold">{String(day).padStart(2, '0')}</span>
@@ -190,8 +198,8 @@ export const RecurringView: React.FC<RecurringViewProps> = ({
         {/* Recurring Inflows */}
         <div className="panel">
           <div className="panel-header">
-            <div className="panel-title">RECURRING INCOME ({inflows.length})</div>
-            <span className="panel-tag">INFLOW STREAMS</span>
+            <div className="panel-title">{t('recurring.incomePanel', { count: inflows.length })}</div>
+            <span className="panel-tag">{t('recurring.inflowStreams')}</span>
           </div>
           <div className="panel-body" style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
             {inflows.map((item) => (
@@ -213,8 +221,8 @@ export const RecurringView: React.FC<RecurringViewProps> = ({
                     <span>{item.title}</span>
                   </div>
                   <div className="font-mono tabular-nums text-ink-3" style={{ fontSize: 10, marginTop: 4 }}>
-                    DAY {String(item.dayOfMonth).padStart(2, '0')} • {item.frequency} • {item.member} •{' '}
-                    {item.autoDebit ? 'AUTO-CREDIT' : 'MANUAL'}
+                    {t('recurring.day', { day: String(item.dayOfMonth).padStart(2, '0') })} • {t(FREQ_KEY[item.frequency])} • {item.member} •{' '}
+                    {item.autoDebit ? t('recurring.autoCredit') : t('recurring.manual')}
                   </div>
                 </div>
                 <div style={{ textAlign: 'right', display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: 6 }}>
@@ -226,15 +234,15 @@ export const RecurringView: React.FC<RecurringViewProps> = ({
                       type="button"
                       className="btn btn-ghost btn-sm"
                       onClick={() => onLogNow(item)}
-                      title="Post to transaction ledger now"
+                      title={t('recurring.logNowTitle')}
                     >
-                      <Send size={10} /> LOG NOW
+                      <Send size={10} /> {t('recurring.logNow')}
                     </button>
                     <button
                       type="button"
                       className="btn btn-ghost btn-sm"
                       onClick={() => onToggleActive(item.id)}
-                      title={item.active ? 'Pause rule' : 'Resume rule'}
+                      title={item.active ? t('recurring.pauseTitle') : t('recurring.resumeTitle')}
                     >
                       {item.active ? <Pause size={10} /> : <Play size={10} />}
                     </button>
@@ -248,8 +256,8 @@ export const RecurringView: React.FC<RecurringViewProps> = ({
         {/* Recurring Outflows */}
         <div className="panel">
           <div className="panel-header">
-            <div className="panel-title">RECURRING EXPENSES ({outflows.length})</div>
-            <span className="panel-tag">FIXED OBLIGATIONS</span>
+            <div className="panel-title">{t('recurring.expensePanel', { count: outflows.length })}</div>
+            <span className="panel-tag">{t('recurring.fixedObligations')}</span>
           </div>
           <div className="panel-body" style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
             {outflows.map((item) => (
@@ -271,8 +279,8 @@ export const RecurringView: React.FC<RecurringViewProps> = ({
                     <span>{item.title}</span>
                   </div>
                   <div className="font-mono tabular-nums text-ink-3" style={{ fontSize: 10, marginTop: 4 }}>
-                    DAY {String(item.dayOfMonth).padStart(2, '0')} • {item.category} • {item.member} •{' '}
-                    {item.autoDebit ? 'AUTO-DEBIT' : 'MANUAL'}
+                    {t('recurring.day', { day: String(item.dayOfMonth).padStart(2, '0') })} • {item.category} • {item.member} •{' '}
+                    {item.autoDebit ? t('recurring.autoDebit') : t('recurring.manual')}
                   </div>
                 </div>
                 <div style={{ textAlign: 'right', display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: 6 }}>
@@ -284,15 +292,15 @@ export const RecurringView: React.FC<RecurringViewProps> = ({
                       type="button"
                       className="btn btn-ghost btn-sm"
                       onClick={() => onLogNow(item)}
-                      title="Post to transaction ledger now"
+                      title={t('recurring.logNowTitle')}
                     >
-                      <Send size={10} /> LOG NOW
+                      <Send size={10} /> {t('recurring.logNow')}
                     </button>
                     <button
                       type="button"
                       className="btn btn-ghost btn-sm"
                       onClick={() => onToggleActive(item.id)}
-                      title={item.active ? 'Pause rule' : 'Resume rule'}
+                      title={item.active ? t('recurring.pauseTitle') : t('recurring.resumeTitle')}
                     >
                       {item.active ? <Pause size={10} /> : <Play size={10} />}
                     </button>
@@ -312,19 +320,19 @@ export const RecurringView: React.FC<RecurringViewProps> = ({
               <div className="drawer-head">
                 <div>
                   <div className="font-mono tabular-nums text-volt" style={{ fontSize: 10, letterSpacing: '0.14em' }}>
-                    AUTOMATION // RULE
+                    {t('recurring.drawerTag')}
                   </div>
                   <div className="font-display uppercase tracking-[0.03em]" style={{ fontSize: 24, fontWeight: 800 }}>
-                    NEW RECURRING CASHFLOW
+                    {t('recurring.drawerTitle')}
                   </div>
                 </div>
-                <button type="button" className="btn btn-ghost btn-sm" onClick={() => setShowAdd(false)}>
+                <button type="button" className="btn btn-ghost btn-sm" onClick={() => setShowAdd(false)} aria-label={t('common.close')}>
                   <X size={14} />
                 </button>
               </div>
               <form id="rec-form" className="drawer-body" onSubmit={handleSubmit}>
                 <div className="field">
-                  <label className="field-label">RULE TYPE</label>
+                  <label className="field-label">{t('recurring.ruleType')}</label>
                   <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
                     <button
                       type="button"
@@ -335,7 +343,7 @@ export const RecurringView: React.FC<RecurringViewProps> = ({
                         setCategory(EXPENSE_CATEGORIES[0]);
                       }}
                     >
-                      RECURRING EXPENSE
+                      {t('recurring.recurringExpense')}
                     </button>
                     <button
                       type="button"
@@ -346,16 +354,16 @@ export const RecurringView: React.FC<RecurringViewProps> = ({
                         setCategory(INCOME_CATEGORIES[0]);
                       }}
                     >
-                      RECURRING INCOME
+                      {t('recurring.recurringIncome')}
                     </button>
                   </div>
                 </div>
 
                 <div className="field">
-                  <label className="field-label">TITLE</label>
+                  <label className="field-label">{t('recurring.title')}</label>
                   <input
                     className="input"
-                    placeholder="e.g. Home Fiber Internet or Monthly Retainer"
+                    placeholder={t('recurring.titlePlaceholder')}
                     value={title}
                     onChange={(e) => setTitle(e.target.value)}
                     required
@@ -365,7 +373,7 @@ export const RecurringView: React.FC<RecurringViewProps> = ({
 
                 <div className="field-row">
                   <div className="field">
-                    <label className="field-label">MONTHLY AMOUNT ({currency})</label>
+                    <label className="field-label">{t('recurring.monthlyAmount', { currency })}</label>
                     <input
                       className="input input-mono"
                       type="number"
@@ -376,7 +384,7 @@ export const RecurringView: React.FC<RecurringViewProps> = ({
                     />
                   </div>
                   <div className="field">
-                    <label className="field-label">BILLING DAY (1-31)</label>
+                    <label className="field-label">{t('recurring.billingDay')}</label>
                     <input
                       className="input input-mono"
                       type="number"
@@ -391,7 +399,7 @@ export const RecurringView: React.FC<RecurringViewProps> = ({
 
                 <div className="field-row">
                   <div className="field">
-                    <label className="field-label">CATEGORY</label>
+                    <label className="field-label">{t('common.category')}</label>
                     <Select
                       className="select input-mono"
                       value={category}
@@ -408,26 +416,26 @@ export const RecurringView: React.FC<RecurringViewProps> = ({
 
                 <div className="field-row">
                   <div className="field">
-                    <label className="field-label">MEMBER</label>
+                    <label className="field-label">{t('common.member')}</label>
                     <Select
                       className="select input-mono"
                       value={member}
                       onChange={(e) => setMember(e.target.value as MemberId)}
                     >
-{members.map((m) => (
-                      <option key={m.name} value={m.name}>{memberLabel(m)}</option>
-                    ))}
+                      {members.map((m) => (
+                        <option key={m.name} value={m.name}>{memberLabel(m, locale)}</option>
+                      ))}
                     </Select>
                   </div>
                   <div className="field">
-                    <label className="field-label">EXECUTION MODE</label>
+                    <label className="field-label">{t('recurring.executionMode')}</label>
                     <Select
                       className="select input-mono"
                       value={autoDebit ? 'AUTO' : 'MANUAL'}
                       onChange={(e) => setAutoDebit(e.target.value === 'AUTO')}
                     >
-                      <option value="AUTO">AUTO-DEBIT / CREDIT</option>
-                      <option value="MANUAL">MANUAL REMINDER</option>
+                      <option value="AUTO">{t('recurring.modeAuto')}</option>
+                      <option value="MANUAL">{t('recurring.modeManual')}</option>
                     </Select>
                   </div>
                 </div>
@@ -435,10 +443,10 @@ export const RecurringView: React.FC<RecurringViewProps> = ({
             </div>
             <div className="drawer-foot">
               <button type="button" className="btn btn-ghost" onClick={() => setShowAdd(false)}>
-                CANCEL
+                {t('common.cancel')}
               </button>
               <button type="submit" form="rec-form" className="btn btn-primary">
-                SAVE RULE
+                {t('recurring.saveRule')}
               </button>
             </div>
           </div>

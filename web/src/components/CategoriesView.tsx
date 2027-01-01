@@ -2,6 +2,7 @@ import { Select } from './ui/Select';
 import React, { useState } from 'react';
 import { Eye, EyeOff, Pencil, Plus, X } from 'lucide-react';
 import { Category, CategoryColor, Transaction, TransactionType } from '../types';
+import { useI18n } from '../i18n';
 
 interface CategoriesViewProps {
   categories: Category[];
@@ -18,6 +19,7 @@ export const CategoriesView: React.FC<CategoriesViewProps> = ({
   onSaveCategory,
   onToggleActive,
 }) => {
+  const { t } = useI18n();
   const [open, setOpen] = useState(false);
   const [editingId, setEditingId] = useState<string | undefined>();
   const [name, setName] = useState('');
@@ -26,12 +28,12 @@ export const CategoriesView: React.FC<CategoriesViewProps> = ({
   const [parent, setParent] = useState('');
   const [error, setError] = useState<string | null>(null);
 
-  const usage = (catName: string) => transactions.filter((t) => t.category === catName).length;
+  const usage = (catName: string) => transactions.filter((tx) => tx.category === catName).length;
 
-  const openCreate = (t: TransactionType) => {
+  const openCreate = (tp: TransactionType) => {
     setEditingId(undefined);
     setName('');
-    setType(t);
+    setType(tp);
     setColor('volt');
     setParent('');
     setError(null);
@@ -79,10 +81,10 @@ export const CategoriesView: React.FC<CategoriesViewProps> = ({
       <section className="panel">
         <div className="panel-header">
           <div className="panel-title">
-            {title} ({group.filter((c) => c.active).length} ACTIVE)
+            {title} ({t('categories.activeCount', { count: group.filter((c) => c.active).length })})
           </div>
           <button type="button" className="btn btn-ghost btn-sm" onClick={() => openCreate(groupType)}>
-            <Plus size={12} /> ADD
+            <Plus size={12} /> {t('common.add')}
           </button>
         </div>
         <div className="panel-body" style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
@@ -98,18 +100,18 @@ export const CategoriesView: React.FC<CategoriesViewProps> = ({
                   {c.name}
                 </div>
                 <div className="font-mono tabular-nums text-ink-3" style={{ fontSize: 10, marginTop: 2 }}>
-                  {c.parent ? `SUB OF ${c.parent} • ` : ''}
-                  {c.custom ? 'CUSTOM' : 'DEFAULT'} • {usage(c.name)} ENTRIES
-                  {!c.active ? ' • DISABLED' : ''}
+                  {c.parent ? t('categories.subOf', { parent: c.parent }) : ''}
+                  {c.custom ? t('categories.custom') : t('categories.default')} • {t('categories.entriesCount', { count: usage(c.name) })}
+                  {!c.active ? t('categories.disabledSuffix') : ''}
                 </div>
               </div>
-              <button type="button" className="btn btn-ghost btn-sm" title="Edit category" onClick={() => openEdit(c)}>
+              <button type="button" className="btn btn-ghost btn-sm" title={t('categories.editTitle')} onClick={() => openEdit(c)}>
                 <Pencil size={12} />
               </button>
               <button
                 type="button"
                 className="btn btn-ghost btn-sm"
-                title={c.active ? 'Disable (history is kept)' : 'Enable'}
+                title={c.active ? t('categories.disableTitle') : t('categories.enableTitle')}
                 onClick={() => onToggleActive(c.id)}
               >
                 {c.active ? <Eye size={12} /> : <EyeOff size={12} />}
@@ -128,11 +130,11 @@ export const CategoriesView: React.FC<CategoriesViewProps> = ({
   return (
     <>
       <div className="notice font-mono tabular-nums" style={{ marginBottom: 16 }}>
-        DISABLING A CATEGORY HIDES IT FROM NEW ENTRIES. EXISTING TRANSACTIONS KEEP THEIR CATEGORY.
+        {t('categories.notice')}
       </div>
       <div className="grid-equal-2">
-        {renderGroup('EXPENSE', 'EXPENSE CATEGORIES')}
-        {renderGroup('INCOME', 'INCOME CATEGORIES')}
+        {renderGroup('EXPENSE', t('categories.expenseTitle'))}
+        {renderGroup('INCOME', t('categories.incomeTitle'))}
       </div>
 
       {open && (
@@ -142,22 +144,22 @@ export const CategoriesView: React.FC<CategoriesViewProps> = ({
               <div className="drawer-head">
                 <div>
                   <div className="font-mono tabular-nums" style={{ fontSize: 10, color: 'var(--volt)', letterSpacing: '0.14em' }}>
-                    CATEGORIES // {editingId ? 'EDIT' : 'NEW'}
+                    {editingId ? t('categories.drawerEditTag') : t('categories.drawerNewTag')}
                   </div>
                   <div className="font-display uppercase tracking-[0.03em]" style={{ fontSize: 24, fontWeight: 800, marginTop: 2 }}>
-                    {editingId ? 'EDIT CATEGORY' : 'CREATE CATEGORY'}
+                    {editingId ? t('categories.drawerEditTitle') : t('categories.drawerCreateTitle')}
                   </div>
                 </div>
-                <button type="button" className="btn btn-ghost btn-sm" onClick={() => setOpen(false)}>
+                <button type="button" className="btn btn-ghost btn-sm" onClick={() => setOpen(false)} aria-label={t('common.close')}>
                   <X size={14} />
                 </button>
               </div>
               <form id="category-form" className="drawer-body" onSubmit={submit}>
                 <div className="field">
-                  <label className="field-label">CATEGORY NAME</label>
+                  <label className="field-label">{t('categories.name')}</label>
                   <input
                     className="input"
-                    placeholder="e.g. Pets"
+                    placeholder={t('categories.namePlaceholder')}
                     value={name}
                     onChange={(e) => {
                       setName(e.target.value);
@@ -169,7 +171,7 @@ export const CategoriesView: React.FC<CategoriesViewProps> = ({
                 </div>
                 <div className="field-row">
                   <div className="field">
-                    <label className="field-label">FLOW</label>
+                    <label className="field-label">{t('common.flow')}</label>
                     <Select
                       className="select input-mono"
                       value={type}
@@ -179,18 +181,18 @@ export const CategoriesView: React.FC<CategoriesViewProps> = ({
                         setParent('');
                       }}
                     >
-                      <option value="EXPENSE">EXPENSE</option>
-                      <option value="INCOME">INCOME</option>
+                      <option value="EXPENSE">{t('common.expense')}</option>
+                      <option value="INCOME">{t('common.income')}</option>
                     </Select>
                   </div>
                   <div className="field">
-                    <label className="field-label">PARENT (OPTIONAL)</label>
+                    <label className="field-label">{t('categories.parentOptional')}</label>
                     <Select
                       className="select input-mono"
                       value={parent}
                       onChange={(e) => setParent(e.target.value)}
                     >
-                      <option value="">NONE — TOP LEVEL</option>
+                      <option value="">{t('categories.parentNone')}</option>
                       {parentOptions.map((c) => (
                         <option key={c.id} value={c.name}>
                           {c.name}
@@ -200,7 +202,7 @@ export const CategoriesView: React.FC<CategoriesViewProps> = ({
                   </div>
                 </div>
                 <div className="field">
-                  <label className="field-label">MARKER COLOR</label>
+                  <label className="field-label">{t('categories.markerColor')}</label>
                   <div style={{ display: 'flex', gap: 8 }}>
                     {COLORS.map((c) => (
                       <button
@@ -223,10 +225,10 @@ export const CategoriesView: React.FC<CategoriesViewProps> = ({
             </div>
             <div className="drawer-foot">
               <button type="button" className="btn btn-ghost" onClick={() => setOpen(false)}>
-                CANCEL
+                {t('common.cancel')}
               </button>
               <button type="submit" form="category-form" className="btn btn-primary">
-                {editingId ? 'SAVE CATEGORY' : 'CREATE CATEGORY'}
+                {editingId ? t('categories.saveCategory') : t('categories.createCategory')}
               </button>
             </div>
           </div>

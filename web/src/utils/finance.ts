@@ -1,4 +1,4 @@
-import { Budget, CategoryColor, Transaction, Transfer, Wallet, WalletWithBalance } from '../types';
+import { Budget, CategoryColor, Locale, Transaction, Transfer, Wallet, WalletWithBalance } from '../types';
 
 const pad = (n: number) => String(n).padStart(2, '0');
 const now = new Date();
@@ -9,13 +9,15 @@ export const CURRENT_MONTH = TODAY.slice(0, 7);
 export const DAY_OF_MONTH = now.getDate();
 export const DAYS_IN_MONTH = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate();
 
-const MONTHS = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'];
+const MONTHS_EN = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'];
+const MONTHS_ID = ['JAN', 'FEB', 'MAR', 'APR', 'MEI', 'JUN', 'JUL', 'AGU', 'SEP', 'OKT', 'NOV', 'DES'];
 
 export const monthOf = (isoDate: string): string => isoDate.slice(0, 7);
 
-export function monthLabel(month: string): string {
+export function monthLabel(month: string, locale: Locale = 'EN'): string {
   const [y, m] = month.split('-').map(Number);
-  return `${MONTHS[m - 1]} ${y}`;
+  const names = locale === 'ID' ? MONTHS_ID : MONTHS_EN;
+  return `${names[m - 1]} ${y}`;
 }
 
 export function shiftMonth(month: string, delta: number): string {

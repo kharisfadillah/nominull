@@ -3,6 +3,7 @@ import { DateInput } from './ui/DateInput';
 import React, { useState } from 'react';
 import { X, ArrowDownLeft, ArrowUpRight } from 'lucide-react';
 import { CurrencyCode, MemberId, Transaction, TransactionType, WalletWithBalance } from '../types';
+import { useI18n } from '../i18n';
 import { formatMoney, parseInputToIDR } from '../utils/format';
 import { TODAY } from '../utils/finance';
 import { memberLabel, useSession } from '../session';
@@ -26,6 +27,7 @@ export const TransactionModal: React.FC<TransactionModalProps> = ({
   expenseCategories: EXPENSE_CATEGORIES,
   incomeCategories: INCOME_CATEGORIES,
 }) => {
+  const { locale, t } = useI18n();
   const [type, setType] = useState<TransactionType>('EXPENSE');
   const [title, setTitle] = useState('');
   const [amountInput, setAmountInput] = useState('');
@@ -87,20 +89,20 @@ export const TransactionModal: React.FC<TransactionModalProps> = ({
           <div className="drawer-head">
             <div>
               <div className="font-mono tabular-nums" style={{ fontSize: 10, color: 'var(--volt)', letterSpacing: '0.14em' }}>
-                LEDGER // NEW ENTRY
+                {t('tx.headerTag')}
               </div>
               <div className="font-display uppercase tracking-[0.03em]" style={{ fontSize: 24, fontWeight: 800, marginTop: 2 }}>
-                RECORD TRANSACTION
+                {t('tx.title')}
               </div>
             </div>
-            <button type="button" className="btn btn-ghost btn-sm" onClick={onClose}>
+            <button type="button" className="btn btn-ghost btn-sm" onClick={onClose} aria-label={t('common.close')}>
               <X size={14} />
             </button>
           </div>
 
           <form id="tx-form" className="drawer-body" onSubmit={handleSubmit}>
             <div className="field">
-              <label className="field-label">FLOW DIRECTION</label>
+              <label className="field-label">{t('tx.flowDirection')}</label>
               <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) minmax(0, 1fr)', gap: 8 }}>
                 <button
                   type="button"
@@ -112,7 +114,7 @@ export const TransactionModal: React.FC<TransactionModalProps> = ({
                   }}
                   onClick={() => handleTypeChange('EXPENSE')}
                 >
-                  <ArrowUpRight size={14} /> OUTFLOW <span className="xs:hidden">(EXPENSE)</span>
+                  <ArrowUpRight size={14} /> {t('tx.outflowLabel')} <span className="xs:hidden">{t('tx.expenseParen')}</span>
                 </button>
                 <button
                   type="button"
@@ -120,16 +122,16 @@ export const TransactionModal: React.FC<TransactionModalProps> = ({
                   style={{ justifyContent: 'center' }}
                   onClick={() => handleTypeChange('INCOME')}
                 >
-                  <ArrowDownLeft size={14} /> INFLOW <span className="xs:hidden">(INCOME)</span>
+                  <ArrowDownLeft size={14} /> {t('tx.inflowLabel')} <span className="xs:hidden">{t('tx.incomeParen')}</span>
                 </button>
               </div>
             </div>
 
             <div className="field">
-              <label className="field-label">DESCRIPTION</label>
+              <label className="field-label">{t('common.description')}</label>
               <input
                 className="input"
-                placeholder={type === 'INCOME' ? 'e.g. Client Retainer Payment' : 'e.g. Weekly Supermarket Run'}
+                placeholder={type === 'INCOME' ? t('tx.placeholderIncome') : t('tx.placeholderExpense')}
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
                 required
@@ -139,7 +141,7 @@ export const TransactionModal: React.FC<TransactionModalProps> = ({
 
             <div className="field-row">
               <div className="field">
-                <label className="field-label">AMOUNT ({currency})</label>
+                <label className="field-label">{t('tx.amount', { currency })}</label>
                 <input
                   className="input input-mono"
                   type="number"
@@ -152,7 +154,7 @@ export const TransactionModal: React.FC<TransactionModalProps> = ({
                 />
               </div>
               <div className="field">
-                <label className="field-label">DATE</label>
+                <label className="field-label">{t('common.date')}</label>
                 <DateInput
                   className="input input-mono"
                   value={date}
@@ -164,7 +166,7 @@ export const TransactionModal: React.FC<TransactionModalProps> = ({
 
             <div className="field-row">
               <div className="field">
-                <label className="field-label">CATEGORY</label>
+                <label className="field-label">{t('common.category')}</label>
                 <Select
                   className="select input-mono"
                   value={category}
@@ -181,19 +183,19 @@ export const TransactionModal: React.FC<TransactionModalProps> = ({
 
             <div className="field-row">
               <div className="field">
-                <label className="field-label">ATTRIBUTION / MEMBER</label>
+                <label className="field-label">{t('tx.member')}</label>
                 <Select
                   className="select input-mono"
                   value={member}
                   onChange={(e) => setMember(e.target.value as MemberId)}
                 >
-{members.map((m) => (
-                      <option key={m.name} value={m.name}>{memberLabel(m)}</option>
-                    ))}
+                  {members.map((m) => (
+                    <option key={m.name} value={m.name}>{memberLabel(m, locale)}</option>
+                  ))}
                 </Select>
               </div>
               <div className="field">
-                <label className="field-label">WALLET</label>
+                <label className="field-label">{t('common.wallet')}</label>
                 <Select
                   className="select input-mono"
                   value={wallet?.name ?? ''}
@@ -213,18 +215,18 @@ export const TransactionModal: React.FC<TransactionModalProps> = ({
                 className={`font-mono tabular-nums notice ${hardBlocked ? 'notice-vermilion' : goesNegative ? 'notice-amber' : ''}`}
               >
                 {hardBlocked
-                  ? `BLOCKED: ${wallet.name} ONLY HOLDS ${formatMoney(wallet.balance, currency)}. THIS WALLET DOES NOT ALLOW A NEGATIVE BALANCE.`
+                  ? t('tx.blocked', { wallet: wallet.name, balance: formatMoney(wallet.balance, currency) })
                   : goesNegative
-                    ? `WARNING: ${wallet.name} WILL DROP TO ${formatMoney(projected, currency)}.`
-                    : `${wallet.name} BALANCE: ${formatMoney(wallet.balance, currency)}`}
+                    ? t('tx.warning', { wallet: wallet.name, projected: formatMoney(projected, currency) })
+                    : t('tx.walletBalance', { wallet: wallet.name, balance: formatMoney(wallet.balance, currency) })}
               </div>
             )}
 
             <div className="field">
-              <label className="field-label">NOTES (OPTIONAL)</label>
+              <label className="field-label">{t('tx.notes')}</label>
               <input
                 className="input"
-                placeholder="Receipt reference, split note, or context..."
+                placeholder={t('tx.notesPlaceholder')}
                 value={notes}
                 onChange={(e) => setNotes(e.target.value)}
               />
@@ -234,10 +236,10 @@ export const TransactionModal: React.FC<TransactionModalProps> = ({
 
         <div className="drawer-foot">
           <button type="button" className="btn btn-ghost" onClick={onClose}>
-            CANCEL
+            {t('common.cancel')}
           </button>
           <button type="submit" form="tx-form" className="btn btn-primary" disabled={hardBlocked}>
-            COMMIT TO LEDGER
+            {t('tx.commit')}
           </button>
         </div>
       </div>

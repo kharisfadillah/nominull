@@ -1,8 +1,15 @@
-import { CurrencyCode } from '../types';
+import { CurrencyCode, Locale } from '../types';
 
 const USD_RATE = 16000;
+const MONTHS_EN = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'];
+const MONTHS_ID = ['JAN', 'FEB', 'MAR', 'APR', 'MEI', 'JUN', 'JUL', 'AGU', 'SEP', 'OKT', 'NOV', 'DES'];
 
-export function formatMoney(amountIDR: number, currency: CurrencyCode, compact = false): string {
+export function formatMoney(
+  amountIDR: number,
+  currency: CurrencyCode,
+  compact = false,
+  locale: Locale = 'EN'
+): string {
   const isNegative = amountIDR < 0;
   const absIDR = Math.abs(amountIDR);
 
@@ -22,6 +29,20 @@ export function formatMoney(amountIDR: number, currency: CurrencyCode, compact =
 
   // IDR formatting
   if (compact) {
+    if (locale === 'ID') {
+      if (absIDR >= 1_000_000_000) {
+        return `${isNegative ? '-' : ''}Rp ${(absIDR / 1_000_000_000).toFixed(2).replace('.', ',')} M`;
+      }
+      if (absIDR >= 1_000_000) {
+        const m = absIDR / 1_000_000;
+        const formatted = m >= 100 ? m.toFixed(0) : m.toFixed(1).replace('.', ',');
+        return `${isNegative ? '-' : ''}Rp ${formatted} Jt`;
+      }
+      if (absIDR >= 1_000) {
+        return `${isNegative ? '-' : ''}Rp ${Math.round(absIDR / 1_000)} Rb`;
+      }
+      return `${isNegative ? '-' : ''}Rp ${absIDR}`;
+    }
     if (absIDR >= 1_000_000_000) {
       return `${isNegative ? '-' : ''}Rp ${(absIDR / 1_000_000_000).toFixed(2)}B`;
     }
@@ -45,9 +66,9 @@ export function parseInputToIDR(rawValue: number, currency: CurrencyCode): numbe
   return Math.round(rawValue);
 }
 
-export function formatShortDate(isoDate: string): string {
+export function formatShortDate(isoDate: string, locale: Locale = 'EN'): string {
   const [y, m, d] = isoDate.split('-').map(Number);
-  const months = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'];
+  const months = locale === 'ID' ? MONTHS_ID : MONTHS_EN;
   if (!y || !m || !d) return isoDate;
   return `${String(d).padStart(2, '0')} ${months[m - 1]}`;
 }

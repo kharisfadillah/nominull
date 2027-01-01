@@ -11,6 +11,7 @@ import {
   WalletKind,
   WalletWithBalance,
 } from '../types';
+import { useI18n } from '../i18n';
 import { formatMoney, formatShortDate, parseInputToIDR } from '../utils/format';
 import { TODAY } from '../utils/finance';
 import { memberLabel, useSession } from '../session';
@@ -25,11 +26,18 @@ interface WalletsViewProps {
   onTransfer: (t: Omit<Transfer, 'id'>) => Promise<string | null>;
 }
 
-const KIND_LABEL: Record<WalletKind, string> = {
+const KIND_FALLBACK: Record<WalletKind, string> = {
   CASH: 'CASH',
   BANK: 'BANK ACCOUNT',
   EWALLET: 'E-WALLET',
   CARD: 'CREDIT CARD',
+};
+
+const KIND_KEY: Record<WalletKind, 'wallets.kind.CASH' | 'wallets.kind.BANK' | 'wallets.kind.EWALLET' | 'wallets.kind.CARD'> = {
+  CASH: 'wallets.kind.CASH',
+  BANK: 'wallets.kind.BANK',
+  EWALLET: 'wallets.kind.EWALLET',
+  CARD: 'wallets.kind.CARD',
 };
 
 const KIND_CHIP: Record<WalletKind, string> = {
@@ -57,6 +65,7 @@ export const WalletsView: React.FC<WalletsViewProps> = ({
   onDeleteWallet,
   onTransfer,
 }) => {
+  const { locale, t } = useI18n();
   const [drawer, setDrawer] = useState<'WALLET' | 'TRANSFER' | null>(null);
   const [editingId, setEditingId] = useState<string | undefined>();
   const { members, me } = useSession();
@@ -118,7 +127,7 @@ export const WalletsView: React.FC<WalletsViewProps> = ({
     const error = await onSaveWallet(
       {
         name: form.name.trim().toUpperCase(),
-        institution: (form.institution.trim() || KIND_LABEL[form.kind]).toUpperCase(),
+        institution: (form.institution.trim() || KIND_FALLBACK[form.kind]).toUpperCase(),
         kind: form.kind,
         owner: form.owner,
         openingBalance: parseInputToIDR(Number(form.opening) || 0, currency),
@@ -154,47 +163,47 @@ export const WalletsView: React.FC<WalletsViewProps> = ({
       <section className="kpi-strip">
         <div className="kpi-card hero corner-ticks">
           <div className="kpi-label">
-            <span>COMBINED WALLET BALANCE</span>
-            <span className="chip chip-volt">{active.length} ACTIVE</span>
+            <span>{t('wallets.combinedBalance')}</span>
+            <span className="chip chip-volt">{t('wallets.activeCount', { count: active.length })}</span>
           </div>
           <div className="kpi-value">{formatMoney(totalBalance, currency)}</div>
           <div className="kpi-foot">
-            <span>OPENING BALANCE + ALL MUTATIONS</span>
+            <span>{t('wallets.openingPlusMutations')}</span>
           </div>
         </div>
         <div className="kpi-card">
           <div className="kpi-label">
-            <span>BANK &amp; CARD</span>
+            <span>{t('wallets.bankCard')}</span>
           </div>
           <div className="kpi-value">{formatMoney(bankLike, currency)}</div>
           <div className="kpi-foot">
-            <span>{active.filter((w) => w.kind === 'BANK' || w.kind === 'CARD').length} WALLETS</span>
+            <span>{t('wallets.walletsCount', { count: active.filter((w) => w.kind === 'BANK' || w.kind === 'CARD').length })}</span>
           </div>
         </div>
         <div className="kpi-card">
           <div className="kpi-label">
-            <span>CASH &amp; E-WALLET</span>
+            <span>{t('wallets.cashEwallet')}</span>
           </div>
           <div className="kpi-value text-cyan">{formatMoney(cashLike, currency)}</div>
           <div className="kpi-foot">
-            <span>{active.filter((w) => w.kind === 'CASH' || w.kind === 'EWALLET').length} WALLETS</span>
+            <span>{t('wallets.walletsCount', { count: active.filter((w) => w.kind === 'CASH' || w.kind === 'EWALLET').length })}</span>
           </div>
         </div>
         <div className="kpi-card">
           <div className="kpi-label">
-            <span>INTERNAL TRANSFERS</span>
+            <span>{t('wallets.internalTransfers')}</span>
             <ArrowRightLeft size={14} className="text-cyan" />
           </div>
           <div className="kpi-value">{transfers.length}</div>
           <div className="kpi-foot">
-            <span>EXCLUDED FROM INCOME / EXPENSE</span>
+            <span>{t('wallets.excludedNote')}</span>
           </div>
         </div>
       </section>
 
       <section className="panel corner-ticks">
         <div className="panel-header">
-          <div className="panel-title">WALLETS ({visible.length})</div>
+          <div className="panel-title">{t('wallets.panelTitle', { count: visible.length })}</div>
           <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
             {archived.length > 0 && (
               <button
@@ -202,7 +211,7 @@ export const WalletsView: React.FC<WalletsViewProps> = ({
                 className="btn btn-ghost btn-sm"
                 onClick={() => setShowArchived((v) => !v)}
               >
-                <Archive size={12} /> {showArchived ? 'HIDE' : 'SHOW'} ARCHIVED ({archived.length})
+                <Archive size={12} /> {showArchived ? t('wallets.hideArchived', { count: archived.length }) : t('wallets.showArchived', { count: archived.length })}
               </button>
             )}
             <button
@@ -211,10 +220,10 @@ export const WalletsView: React.FC<WalletsViewProps> = ({
               onClick={() => openTransfer()}
               disabled={active.length < 2}
             >
-              <ArrowRightLeft size={12} /> TRANSFER
+              <ArrowRightLeft size={12} /> {t('wallets.transfer')}
             </button>
             <button type="button" className="btn btn-primary btn-sm" onClick={openCreate}>
-              <Plus size={13} /> NEW WALLET
+              <Plus size={13} /> {t('wallets.newWallet')}
             </button>
           </div>
         </div>
@@ -228,11 +237,11 @@ export const WalletsView: React.FC<WalletsViewProps> = ({
                       {w.name}
                     </div>
                     <div className="font-mono tabular-nums text-ink-3" style={{ fontSize: 10, marginTop: 3 }}>
-                      {w.institution} • OWNER: {w.owner}
+                      {t('wallets.ownerMeta', { institution: w.institution, owner: w.owner })}
                     </div>
                   </div>
                   <div style={{ display: 'flex', gap: 4, flexWrap: 'wrap', justifyContent: 'flex-end' }}>
-                    <span className={`chip ${KIND_CHIP[w.kind]}`}>{KIND_LABEL[w.kind]}</span>
+                    <span className={`chip ${KIND_CHIP[w.kind]}`}>{t(KIND_KEY[w.kind])}</span>
                   </div>
                 </div>
 
@@ -243,21 +252,24 @@ export const WalletsView: React.FC<WalletsViewProps> = ({
                 </div>
 
                 <div className="font-mono tabular-nums flex flex-wrap gap-y-1 gap-x-3.5 text-[10px] text-ink-3">
-                  <span>OPENING {formatMoney(w.openingBalance, currency, true)}</span>
-                  <span className="text-volt">IN +{formatMoney(w.inflow, currency, true)}</span>
-                  <span className="text-vermilion">OUT -{formatMoney(w.outflow, currency, true)}</span>
+                  <span>{t('wallets.opening', { amount: formatMoney(w.openingBalance, currency, true, locale) })}</span>
+                  <span className="text-volt">{t('wallets.in', { amount: formatMoney(w.inflow, currency, true, locale) })}</span>
+                  <span className="text-vermilion">{t('wallets.out', { amount: formatMoney(w.outflow, currency, true, locale) })}</span>
                 </div>
 
                 <div className="flex justify-between items-center gap-2 pt-2.5 border-t border-t-border mobile:flex-col mobile:items-start">
                   <span className="font-mono tabular-nums text-ink-3" style={{ fontSize: 10 }}>
-                    {w.entryCount} ENTRIES • NEGATIVE: {w.negativePolicy === 'BLOCK' ? 'HARD BLOCK' : 'SOFT WARNING'}
+                    {t('wallets.entriesPolicy', {
+                      count: w.entryCount,
+                      policy: w.negativePolicy === 'BLOCK' ? t('wallets.hardBlock') : t('wallets.softWarning'),
+                    })}
                   </span>
                   <div style={{ display: 'flex', gap: 6 }}>
                     {!w.archived && (
                       <button
                         type="button"
                         className="btn btn-ghost btn-sm"
-                        title="Transfer from this wallet"
+                        title={t('wallets.transferFromTitle')}
                         onClick={() => openTransfer(w.name)}
                       >
                         <ArrowRightLeft size={12} />
@@ -266,7 +278,7 @@ export const WalletsView: React.FC<WalletsViewProps> = ({
                     <button
                       type="button"
                       className="btn btn-ghost btn-sm"
-                      title="Edit wallet"
+                      title={t('wallets.editTitle')}
                       onClick={() => openEdit(w)}
                     >
                       <Pencil size={12} />
@@ -274,7 +286,7 @@ export const WalletsView: React.FC<WalletsViewProps> = ({
                     <button
                       type="button"
                       className="btn btn-ghost btn-sm"
-                      title={w.archived ? 'Restore wallet' : 'Archive wallet'}
+                      title={w.archived ? t('wallets.restoreTitle') : t('wallets.archiveTitle')}
                       onClick={() => onToggleArchive(w.id)}
                     >
                       <Archive size={12} />
@@ -282,7 +294,7 @@ export const WalletsView: React.FC<WalletsViewProps> = ({
                     <button
                       type="button"
                       className="btn btn-danger btn-sm"
-                      title="Delete wallet"
+                      title={t('wallets.deleteTitle')}
                       onClick={() => onDeleteWallet(w.id)}
                     >
                       <Trash2 size={12} />
@@ -297,34 +309,34 @@ export const WalletsView: React.FC<WalletsViewProps> = ({
 
       <section className="panel">
         <div className="panel-header">
-          <div className="panel-title">TRANSFER LOG</div>
-          <span className="panel-tag">NET WORTH NEUTRAL</span>
+          <div className="panel-title">{t('wallets.transferLog')}</div>
+          <span className="panel-tag">{t('wallets.netWorthNeutral')}</span>
         </div>
         <div className="panel-body" style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
           {transfers.length === 0 && (
             <div className="font-mono tabular-nums text-ink-3" style={{ fontSize: 11 }}>
-              NO TRANSFERS RECORDED
+              {t('wallets.noTransfers')}
             </div>
           )}
-          {transfers.map((t) => (
-            <div key={t.id} className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 py-2.5 px-3 bg-surface-2 border border-border">
+          {transfers.map((trf) => (
+            <div key={trf.id} className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 py-2.5 px-3 bg-surface-2 border border-border">
               <span className="font-mono tabular-nums text-ink-2" style={{ fontSize: 11, whiteSpace: 'nowrap' }}>
-                {formatShortDate(t.date)}
+                {formatShortDate(trf.date, locale)}
               </span>
               <div style={{ minWidth: 0 }}>
                 <div className="font-mono tabular-nums flex flex-wrap items-center gap-1.5 text-[11px] font-semibold">
-                  <span>{t.from}</span>
+                  <span>{trf.from}</span>
                   <ArrowRight size={12} className="text-cyan" />
-                  <span>{t.to}</span>
+                  <span>{trf.to}</span>
                 </div>
-                {t.note && (
+                {trf.note && (
                   <div className="text-ink-3" style={{ fontSize: 12, marginTop: 2 }}>
-                    {t.note}
+                    {trf.note}
                   </div>
                 )}
               </div>
               <span className="font-mono tabular-nums text-cyan" style={{ fontWeight: 600, whiteSpace: 'nowrap' }}>
-                {formatMoney(t.amount, currency)}
+                {formatMoney(trf.amount, currency)}
               </span>
             </div>
           ))}
@@ -338,22 +350,22 @@ export const WalletsView: React.FC<WalletsViewProps> = ({
               <div className="drawer-head">
                 <div>
                   <div className="font-mono tabular-nums" style={{ fontSize: 10, color: 'var(--volt)', letterSpacing: '0.14em' }}>
-                    WALLETS // {editingId ? 'EDIT' : 'NEW'}
+                    {editingId ? t('wallets.drawerEditTag') : t('wallets.drawerNewTag')}
                   </div>
                   <div className="font-display uppercase tracking-[0.03em]" style={{ fontSize: 24, fontWeight: 800, marginTop: 2 }}>
-                    {editingId ? 'EDIT WALLET' : 'CREATE WALLET'}
+                    {editingId ? t('wallets.drawerEditTitle') : t('wallets.drawerCreateTitle')}
                   </div>
                 </div>
-                <button type="button" className="btn btn-ghost btn-sm" onClick={() => setDrawer(null)}>
+                <button type="button" className="btn btn-ghost btn-sm" onClick={() => setDrawer(null)} aria-label={t('common.close')}>
                   <X size={14} />
                 </button>
               </div>
               <form id="wallet-form" className="drawer-body" onSubmit={submitWallet}>
                 <div className="field">
-                  <label className="field-label">WALLET NAME</label>
+                  <label className="field-label">{t('wallets.walletName')}</label>
                   <input
                     className="input"
-                    placeholder="e.g. BCA Tahapan, GoPay"
+                    placeholder={t('wallets.walletNamePlaceholder')}
                     value={form.name}
                     onChange={(e) => setForm({ ...form, name: e.target.value })}
                     required
@@ -362,24 +374,24 @@ export const WalletsView: React.FC<WalletsViewProps> = ({
                 </div>
                 <div className="field-row">
                   <div className="field">
-                    <label className="field-label">TYPE</label>
+                    <label className="field-label">{t('common.type')}</label>
                     <Select
                       className="select input-mono"
                       value={form.kind}
                       onChange={(e) => setForm({ ...form, kind: e.target.value as WalletKind })}
                     >
-                      {(Object.keys(KIND_LABEL) as WalletKind[]).map((k) => (
+                      {(Object.keys(KIND_KEY) as WalletKind[]).map((k) => (
                         <option key={k} value={k}>
-                          {KIND_LABEL[k]}
+                          {t(KIND_KEY[k])}
                         </option>
                       ))}
                     </Select>
                   </div>
                   <div className="field">
-                    <label className="field-label">INSTITUTION</label>
+                    <label className="field-label">{t('wallets.institution')}</label>
                     <input
                       className="input"
-                      placeholder="e.g. OVO"
+                      placeholder={t('wallets.institutionPlaceholder')}
                       value={form.institution}
                       onChange={(e) => setForm({ ...form, institution: e.target.value })}
                     />
@@ -387,21 +399,21 @@ export const WalletsView: React.FC<WalletsViewProps> = ({
                 </div>
                 <div className="field-row">
                   <div className="field">
-                    <label className="field-label">OWNER</label>
+                    <label className="field-label">{t('common.owner')}</label>
                     <Select
                       className="select input-mono"
                       value={form.owner}
                       onChange={(e) => setForm({ ...form, owner: e.target.value as MemberId })}
                     >
-{members.map((m) => (
-                      <option key={m.name} value={m.name}>{memberLabel(m)}</option>
-                    ))}
+                      {members.map((m) => (
+                        <option key={m.name} value={m.name}>{memberLabel(m, locale)}</option>
+                      ))}
                     </Select>
                   </div>
                 </div>
                 <div className="field-row">
                   <div className="field">
-                    <label className="field-label">OPENING BALANCE ({currency})</label>
+                    <label className="field-label">{t('wallets.openingBalance', { currency })}</label>
                     <input
                       className="input input-mono"
                       type="number"
@@ -412,14 +424,14 @@ export const WalletsView: React.FC<WalletsViewProps> = ({
                     />
                   </div>
                   <div className="field">
-                    <label className="field-label">IF BALANCE GOES NEGATIVE</label>
+                    <label className="field-label">{t('wallets.negativePolicy')}</label>
                     <Select
                       className="select input-mono"
                       value={form.negativePolicy}
                       onChange={(e) => setForm({ ...form, negativePolicy: e.target.value as NegativePolicy })}
                     >
-                      <option value="WARN">SOFT WARNING</option>
-                      <option value="BLOCK">HARD BLOCK</option>
+                      <option value="WARN">{t('wallets.softWarning')}</option>
+                      <option value="BLOCK">{t('wallets.hardBlock')}</option>
                     </Select>
                   </div>
                 </div>
@@ -427,10 +439,10 @@ export const WalletsView: React.FC<WalletsViewProps> = ({
             </div>
             <div className="drawer-foot">
               <button type="button" className="btn btn-ghost" onClick={() => setDrawer(null)}>
-                CANCEL
+                {t('common.cancel')}
               </button>
               <button type="submit" form="wallet-form" className="btn btn-primary">
-                {editingId ? 'SAVE WALLET' : 'CREATE WALLET'}
+                {editingId ? t('wallets.saveWallet') : t('wallets.createWallet')}
               </button>
             </div>
           </div>
@@ -444,19 +456,19 @@ export const WalletsView: React.FC<WalletsViewProps> = ({
               <div className="drawer-head">
                 <div>
                   <div className="font-mono tabular-nums" style={{ fontSize: 10, color: 'var(--cyan)', letterSpacing: '0.14em' }}>
-                    WALLETS // INTERNAL MOVE
+                    {t('wallets.transferTag')}
                   </div>
                   <div className="font-display uppercase tracking-[0.03em]" style={{ fontSize: 24, fontWeight: 800, marginTop: 2 }}>
-                    TRANSFER BETWEEN WALLETS
+                    {t('wallets.transferTitle')}
                   </div>
                 </div>
-                <button type="button" className="btn btn-ghost btn-sm" onClick={() => setDrawer(null)}>
+                <button type="button" className="btn btn-ghost btn-sm" onClick={() => setDrawer(null)} aria-label={t('common.close')}>
                   <X size={14} />
                 </button>
               </div>
               <form id="transfer-form" className="drawer-body" onSubmit={submitTransfer}>
                 <div className="field">
-                  <label className="field-label">FROM WALLET</label>
+                  <label className="field-label">{t('wallets.fromWallet')}</label>
                   <Select
                     className="select input-mono"
                     value={trfFrom}
@@ -467,13 +479,13 @@ export const WalletsView: React.FC<WalletsViewProps> = ({
                   >
                     {active.map((w) => (
                       <option key={w.id} value={w.name}>
-                        {w.name} — {formatMoney(w.balance, currency, true)}
+                        {w.name} — {formatMoney(w.balance, currency, true, locale)}
                       </option>
                     ))}
                   </Select>
                 </div>
                 <div className="field">
-                  <label className="field-label">TO WALLET</label>
+                  <label className="field-label">{t('wallets.toWallet')}</label>
                   <Select
                     className="select input-mono"
                     value={trfTo}
@@ -486,14 +498,14 @@ export const WalletsView: React.FC<WalletsViewProps> = ({
                       .filter((w) => w.name !== trfFrom)
                       .map((w) => (
                         <option key={w.id} value={w.name}>
-                          {w.name} — {formatMoney(w.balance, currency, true)}
+                          {w.name} — {formatMoney(w.balance, currency, true, locale)}
                         </option>
                       ))}
                   </Select>
                 </div>
                 <div className="field-row">
                   <div className="field">
-                    <label className="field-label">AMOUNT ({currency})</label>
+                    <label className="field-label">{t('wallets.amount', { currency })}</label>
                     <input
                       className="input input-mono"
                       type="number"
@@ -509,7 +521,7 @@ export const WalletsView: React.FC<WalletsViewProps> = ({
                     />
                   </div>
                   <div className="field">
-                    <label className="field-label">DATE</label>
+                    <label className="field-label">{t('common.date')}</label>
                     <DateInput
                       className="input input-mono"
                       value={trfDate}
@@ -519,26 +531,26 @@ export const WalletsView: React.FC<WalletsViewProps> = ({
                   </div>
                 </div>
                 <div className="field">
-                  <label className="field-label">NOTE (OPTIONAL)</label>
+                  <label className="field-label">{t('wallets.noteOptional')}</label>
                   <input
                     className="input"
-                    placeholder="e.g. Top up for daily spending"
+                    placeholder={t('wallets.notePlaceholder')}
                     value={trfNote}
                     onChange={(e) => setTrfNote(e.target.value)}
                   />
                 </div>
                 <div className="notice font-mono tabular-nums border-l-cyan">
-                  TRANSFERS MOVE BALANCE ONLY. THEY DO NOT COUNT AS INCOME OR EXPENSE.
+                  {t('wallets.transferNotice')}
                 </div>
                 {trfError && <div className="notice notice-vermilion font-mono tabular-nums">{trfError}</div>}
               </form>
             </div>
             <div className="drawer-foot">
               <button type="button" className="btn btn-ghost" onClick={() => setDrawer(null)}>
-                CANCEL
+                {t('common.cancel')}
               </button>
               <button type="submit" form="transfer-form" className="btn btn-primary">
-                EXECUTE TRANSFER
+                {t('wallets.executeTransfer')}
               </button>
             </div>
           </div>
